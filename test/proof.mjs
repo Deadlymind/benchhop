@@ -116,6 +116,20 @@ for (const [name,wish,limit,expected,points,pairs,rests] of cases) {
 }
 console.log('20 known networks:',found,'walks +',added,'single-bench fixes');
 
+// This 392 m loop reaches the 400 m minimum only with the 4 m trip
+// to its seat and 4 m back. Relaxing the limit can otherwise erase it.
+const shortLoop={
+  points:[[0,0],[98,0],[98,98],[0,98]],
+  edges:[{a:0,b:1},{a:1,b:2},{a:2,b:3},{a:3,b:0}],
+  seats:[{id:1,p:[102,98]}]
+};
+for (const limit of [200,800]) {
+  const graph=network(shortLoop,shortLoop.points[0]);
+  const routes=solve(graph,500,limit);
+  assert.equal(routes[0]?.total,400,'lost a feasible seat detour');
+  for (const route of routes) audit(shortLoop,graph.start,route,500,limit);
+}
+
 assert.equal(examples.length,3);
 for (const {id,wish,limit,start} of examples) {
   const data=read('../data/'+id+'.json');
@@ -129,5 +143,18 @@ for (const {id,wish,limit,start} of examples) {
   for (const route of results) audit(park,graph.start,route,wish,limit);
   const r=results[0];
   console.log(id,'wish',wish,'got',r.total.toFixed(1),'longest',Math.max(...r.legs).toFixed(1),'limit',limit,'repeated',(100*r.twice/r.total).toFixed(1)+'%');
+}
+
+// A larger allowance between rests must not hide an existing loop. Start
+// fresh at each setting, in reverse order, with no previous route to reuse.
+for (const limit of [800,600,400,340,320,300,250]) {
+  const data=read('../data/monceau.json');
+  const projection=plane(data.source.bbox);
+  const park=readPark(data,projection);
+  const graph=network(park,projection.project({lat:48.87972,lon:2.30747}));
+  const results=solve(graph,3000,limit);
+  assert(results.length && !results[0].proposed,'Monceau loop lost at '+limit+' m');
+  for (const route of results) audit(park,graph.start,route,3000,limit);
+  console.log('Monceau 3000 m, limit',limit,'got',results[0].total.toFixed(1),'longest',Math.max(...results[0].legs).toFixed(1));
 }
 console.log(audited,'routes checked. Max error',(100*maxError).toFixed(2)+'%. Max repeated',(100*maxRepeat).toFixed(2)+'%. No overlong leg.');

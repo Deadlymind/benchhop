@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {chromium,firefox,webkit} from 'playwright';
-import '../tools/serve.mjs';
+import {server} from '../tools/serve.mjs';
+
+// Reject accidental external connections even in workers, without enabling
+// Playwright routing, which can bypass service-worker navigation in Firefox.
+server.prependListener('request',(_,res)=>{
+  res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'");
+});
 
 const base='http://127.0.0.1:4409/';
 const raw=readFileSync(new URL('../data/monceau.json',import.meta.url),'utf8');
@@ -10,11 +16,6 @@ const check=async(name,engine)=>{
   try {
     const context=await browser.newContext({viewport:{width:1440,height:900}});
     const errors=[];
-    await context.route('**/*',route=>{
-      if (route.request().url().startsWith(base)) return route.continue();
-      errors.push('Unexpected external request');
-      return route.abort();
-    });
     await context.addInitScript(fixture=>{
       const local=window.fetch.bind(window);
       window.queries=[];
@@ -96,6 +97,8 @@ const check=async(name,engine)=>{
     await page.locator('#wish').press('ArrowRight');
     await page.waitForFunction(()=>!document.querySelector('#print').disabled);
     const saved=await page.locator('#place').inputValue();
+    await page.evaluate(async()=>{await navigator.serviceWorker.ready;});
+    await page.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated');
     await context.setOffline(true);
     await page.reload();
     await ready(saved);

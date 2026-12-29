@@ -2,7 +2,7 @@ import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 const root = new URL('../',import.meta.url);
 const types = {html:'text/html',css:'text/css',mjs:'text/javascript',js:'text/javascript',svg:'image/svg+xml',json:'application/json'};
-const server = createServer(async (req,res)=>{
+export const server = createServer(async (req,res)=>{
   try {
     const name=new URL(req.url,'http://localhost').pathname.slice(1)||'index.html';
     if (!/^(?:(?:src|data)\/)?[a-z0-9-]+\.(?:html|css|mjs|js|svg|json)$/.test(name)) throw Error();

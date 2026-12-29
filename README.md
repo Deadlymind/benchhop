@@ -24,7 +24,8 @@ The search compresses shape points into links, computes shortest distances home 
 Run `node test/proof.mjs`. All fixtures are local. The small-network answers are checked by an independent exhaustive search over the uncompressed edges. The proof recalculates distances from geometry, verifies mapped stops, checks every returned leg and measures repeated ground. Each suggested seat is inserted into the fixture and the planner has to find the resulting walk.
 
 - 20 small networks passed locally. Twelve had walks and eight needed one extra bench. All eight fixes worked.
-- 43 outputs audited including alternatives and repaired networks. Maximum length error 20.00%, maximum repeated 25.00%, zero stretches over the chosen limit, including the first and last.
+- 52 outputs audited including alternatives, repaired networks and the regressions below. Maximum length error 20.00%, maximum repeated 25.00%, zero stretches over the chosen limit, including the first and last.
+- A second Paris start (48.87972, 2.30747) with a 3,000 m wish found a valid loop from scratch at all seven limits checked, from 250 to 800 m. A separate 392 m loop with an 8 m bench detour still met the 400 m minimum after relaxing the rest limit.
 - Three saved parks passed. The table shows the first result in metres.
 
 | Park | Wanted | Walk | Limit | Longest stretch | Repeated |

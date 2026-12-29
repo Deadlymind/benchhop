@@ -44,7 +44,10 @@ export function pointAt(path, at) {
 // Shortest detour to reach every seat in route order, with either zero or
 // one hypothetical new bench. At each end of a leg pay for the distance
 // between the path centre line and the selected seat.
-function schedule(chain, length, limit, wish, repeated) {
+function schedule(chain, length, limit, wish, repeated, retry) {
+  const minExtra=Math.max(0,.8*wish-length);
+  // Detours add to the distance as well as to the twice-walked portion.
+  if (repeated+minExtra>(length+minExtra)/4+EPS) return;
   const stops = [{at:0,offset:0}];
   let walked = 0;
   for (const link of chain) {
@@ -54,6 +57,7 @@ function schedule(chain, length, limit, wish, repeated) {
     walked += link.length;
   }
   stops.push({at:length,offset:0});
+  if (minExtra>0 && stops.reduce((sum,s)=>sum+2*s.offset,0)<minExtra-EPS) return;
   const last = stops.length-1;
   const cost = [[],[]];
   cost[0][0] = {extra:0,count:0,peak:0};
@@ -83,7 +87,14 @@ function schedule(chain, length, limit, wish, repeated) {
   const end = cost[mode][last];
   if (!end) return;
   const total=length+end.extra, twice = repeated+end.extra;
-  if (Math.abs(total-wish)>wish*.2+EPS || twice>total/4+EPS) return;
+  if (Math.abs(total-wish)>wish*.2+EPS || twice>total/4+EPS) {
+    // Omitting a seat can remove just enough detour to fall below the
+    // minimum length. Retain the chain for a tighter schedule, starting
+    // at the next slider value below the current longest leg.
+    const tighter=10*Math.floor((end.peak-EPS)/10);
+    if (!mode && tighter>=100 && tighter<limit) retry(tighter);
+    return;
+  }
   const path=chain.flatMap(e => e.path.slice(0,-1));
   path.push(chain.at(-1).path.at(-1));
   const rests = [];
@@ -135,7 +146,7 @@ export function solve(graph, wish, limit) {
   const small=links.length<=18;
   let results=[], proposed, inspections=0;
   const active=new Uint8Array(points.length), used=new Uint8Array(links.length);
-  const chain=[], seen=new Set();
+  const chain=[], seen=new Set(), retries=[];
   const max=wish*1.2;
   function consider(length,repeated) {
     if (length<wish*.7-EPS || repeated>length/4+EPS) return;
@@ -144,13 +155,19 @@ export function solve(graph, wish, limit) {
     if (seen.has(key)) return;
     seen.add(key);
     seen.add(ids.reverse().join(','));
-    const route=schedule(chain,length,limit,wish,repeated);
+    evaluate(chain,length,limit,repeated);
+  }
+  function evaluate(path,length,spacing,repeated) {
+    const route=schedule(path,length,spacing,wish,repeated,next=>{
+      retries.push({path:path.slice(),length,next,repeated});
+    });
     if (!route) return;
     if (route.proposed) {
       if (!proposed || route.score<proposed.score) proposed=route;
       return;
     }
     // Keep genuinely different choices for the next-walk button.
+    const ids=route.links;
     const similar=results.findIndex(r=> r.links.filter(id=>ids.includes(id)).length > .8*Math.max(r.links.length,ids.length));
     if (similar>=0) {
       if (route.score>=results[similar].score) return;
@@ -164,7 +181,7 @@ export function solve(graph, wish, limit) {
   // Small networks: enumerate closed walks (up to twice per edge).
   // Large parks: search for simple cycles plus an optional shared stem.
   // Aim each pass along a different circle, with a fixed exploration budget.
-  function pass(angle, sign, allowOne, budget) {
+  function pass(angle, sign, horizon, budget) {
     const r=wish/(2*Math.PI), cx=Math.cos(angle)*r, cy=Math.sin(angle)*r;
     function visit(v, length, repeated, gap) {
       if (--budget<0 || ++inspections>220000 || chain.length>512) return;
@@ -194,8 +211,8 @@ export function solve(graph, wish, limit) {
         if (used[e.id]>=(small?2:1) || length+e.length+home[e.b]>max+EPS) continue;
         const dup=repeated+(used[e.id]?2*e.length:0);
         if (dup>max/4+EPS) continue;
-        const next=advance(e,gap,limit);
-        if (!allowOne && next>limit+EPS) continue;
+        const next=advance(e,gap,horizon);
+        if (next>horizon+EPS) continue;
         const [px,py]=points[e.b];
         candidates.push({e,dup,next,error:(px-x)**2+(py-y)**2});
       }
@@ -212,10 +229,20 @@ export function solve(graph, wish, limit) {
     }
     visit(origin,0,0,0);
   }
-  if (small) pass(0,1,true,220000);
-  else for (const allowOne of [false,true]) {
-    for (let i=0;i<24;i++) pass(i*Math.PI/6,i<12 ? 1:-1,allowOne,3600);
+  if (small) pass(0,1,Infinity,220000);
+  // A wider limit can admit many more branches, exhausting the search
+  // budget before the original cycle is reached. Use fixed, independent
+  // budgets for nested search horizons. Always check the actual requested
+  // limit in schedule(), including on the unrestricted proposal pass.
+  else for (const horizon of [800,600,400,300,250,200,150,100,Infinity]) {
+    if (horizon!==Infinity && horizon>limit) continue;
+    inspections=0;
+    for (let i=0;i<24;i++) pass(i*Math.PI/6,i<12 ? 1:-1,horizon,3600);
     if (results.length) break;
+  }
+  while (!results.length && retries.length) {
+    const {path,length,next,repeated}=retries.pop();
+    evaluate(path,length,next,repeated);
   }
   return results.length ? results : proposed ? [proposed] : [];
 }

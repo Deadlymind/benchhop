@@ -1,4 +1,4 @@
-const version='benchhop-v1';
+const version='benchhop-v2';
 const files=[
   './','./index.html','./404.html','./style.css','./icon.svg','./garden.svg',
   './src/app.mjs','./src/examples.mjs','./src/en.mjs','./src/paths.mjs',
