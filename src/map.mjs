@@ -1,0 +1,105 @@
+import {draw} from './paint.mjs';
+const bound=(x,a,b)=>Math.max(a,Math.min(x,b));
+
+export function mapView(canvas,choose) {
+  let scene, width, height, drag, hover, printing=false;
+  let center=[0,0], scale=1, fitted=true;
+  const pos = e => {
+    const rect=canvas.getBoundingClientRect();
+    return [e.clientX-rect.left,e.clientY-rect.top];
+  };
+  const world = ([x,y])=>[center[0]+(x-width/2)/scale,center[1]+(y-height/2)/scale];
+  const screen = ([x,y])=>[(x-center[0])*scale+width/2,(y-center[1])*scale+height/2];
+  const repaint=()=>{
+    if (!scene || !width || !height) return;
+    draw(canvas,{...scene,width,height,screen,scale,hover,printing});
+  };
+  function fit() {
+    fitted=true;
+    hover=null;
+    if (!scene) return;
+    const {route,start,projection}=scene;
+    const {width:w,height:h}=projection;
+    const vertices=route ? route.path : [start,[-w/2,-h/2],[w/2,h/2]];
+    const x=vertices.map(p=>p[0]),y=vertices.map(p=>p[1]);
+    const l=Math.min(...x),r=Math.max(...x),t=Math.min(...y),b=Math.max(...y);
+    const spare=printing ? 0:44;
+    scale=Math.min((width-60-spare)/Math.max(30,r-l),(height-104)/Math.max(30,b-t));
+    center=[(l+r)/2+spare/2/scale,(b+t)/2];
+    repaint();
+  }
+  function zoom(by,about=[width/2,height/2]) {
+    if (!scene) return;
+    fitted=false;
+    const old=world(about);
+    scale=bound(scale*by,.12,24);
+    const now=world(about);
+    center=center.map((c,i)=>c+(old[i]-now[i]));
+    repaint();
+  }
+  function resize() {
+    width=canvas.clientWidth;
+    height=canvas.clientHeight;
+    if (fitted) fit(); else repaint();
+  }
+  new ResizeObserver(resize).observe(canvas);
+  canvas.onpointerdown=e=>{
+    if (e.button!==0 || !scene) return;
+    canvas.setPointerCapture(e.pointerId);
+    hover=null;
+    drag={id:e.pointerId,point:pos(e),center,moved:false};
+  };
+  canvas.onpointermove=e=>{
+    if (!drag || e.pointerId!==drag.id) return;
+    const [x,y]=pos(e), dx=x-drag.point[0],dy=y-drag.point[1];
+    if (Math.hypot(dx,dy)<6 && !drag.moved) return;
+    drag.moved=true;
+    fitted=false;
+    const {width:w,height:h}=scene.projection;
+    center=[bound(drag.center[0]-dx/scale,-w/2,w/2),bound(drag.center[1]-dy/scale,-h/2,h/2)];
+    repaint();
+  };
+  canvas.onpointerup=e=>{
+    if (!drag || e.pointerId!==drag.id) return;
+    if (!drag.moved) choose(world(pos(e)));
+    drag=null;
+  };
+  canvas.onpointercancel=()=>{drag=null;};
+  canvas.onblur=()=>{hover=null;repaint();};
+  canvas.onkeydown=e=>{
+    if (!scene) return;
+    const directions={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+    if (directions[e.key]) {
+      e.preventDefault();
+      const p=hover || scene.start;
+      hover=directions[e.key].map((d,i)=>p[i]+d*(e.shiftKey?35:9)/scale);
+      const [x,y]=screen(hover);
+      if (x<15 || x>width-15 || y<15 || y>height-15) {
+        center=hover;
+        fitted=false;
+      }
+      repaint();
+    } else if (e.key==='Enter' || e.key===' ') {
+      e.preventDefault();
+      choose(hover||center);
+      hover=null;
+    } else if (['+','=','-'].includes(e.key)) {
+      e.preventDefault();
+      zoom(e.key==='-'?1/1.5:1.5);
+    }
+  };
+  canvas.addEventListener('wheel',e=>{
+    if (!e.ctrlKey) return;
+    e.preventDefault();
+    zoom(e.deltaY>0 ? .8:1.25,pos(e));
+  },{passive:false});
+  window.addEventListener('beforeprint',()=>{printing=true;fitted=true;resize();});
+  window.addEventListener('afterprint',()=>{printing=false;resize();});
+  resize();
+  return {
+    show(state,auto=true) {
+      scene=state;
+      if(auto) fit(); else repaint();
+    },zoom,fit
+  };
+}

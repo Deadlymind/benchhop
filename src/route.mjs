@@ -1,0 +1,221 @@
+import {along, distance} from './paths.mjs';
+
+const EPS = 1e-6;
+
+function lowerBounds({adj, origin}) {
+  const d = adj.map(() => Infinity), heap = [[0,origin]];
+  d[origin]=0;
+  while (heap.length) {
+    const [cost,i]=heap[0], tail=heap.pop();
+    if (heap.length) {
+      let j=0;
+      while (2*j+1 < heap.length) {
+        let k=2*j+1;
+        if (k+1 < heap.length && heap[k+1][0]<heap[k][0]) k++;
+        if (heap[k][0]>=tail[0]) break;
+        heap[j]=heap[k]; j=k;
+      }
+      heap[j]=tail;
+    }
+    if (cost>d[i]) continue;
+    for (const {length,b} of adj[i]) {
+      const next = cost+length;
+      if (next >= d[b]) continue;
+      d[b]=next;
+      let j = heap.length;
+      while (j>0 && heap[(j-1)>>1][0]>next) {
+        heap[j]=heap[(j-1)>>1]; j=(j-1)>>1;
+      }
+      heap[j]=[next,b];
+    }
+  }
+  return d;
+}
+
+export function pointAt(path, at) {
+  for (let i=1;i<path.length;i++) {
+    const len=distance(path[i-1],path[i]);
+    if (len>=at) return along(path[i-1],path[i],Math.max(0,at/len));
+    at -= len;
+  }
+  return path.at(-1);
+}
+
+// Shortest detour to reach every seat in route order, with either zero or
+// one hypothetical new bench. At each end of a leg pay for the distance
+// between the path centre line and the selected seat.
+function schedule(chain, length, limit, wish, repeated) {
+  const stops = [{at:0,offset:0}];
+  let walked = 0;
+  for (const link of chain) {
+    for (const r of link.rests) {
+      if (walked+r.at > EPS && walked+r.at < length-EPS) stops.push({...r,at:walked+r.at});
+    }
+    walked += link.length;
+  }
+  stops.push({at:length,offset:0});
+  const last = stops.length-1;
+  const cost = [[],[]];
+  cost[0][0] = {extra:0,count:0,peak:0};
+  for (let i=1; i<=last; i++) {
+    const to = stops[i];
+    for (let j=i-1; j>=0; j--) {
+      const from=stops[j], gap=to.at-from.at+to.offset+from.offset;
+      if (to.at-from.at > 2*limit+EPS) break;
+      if (gap > 2*limit+EPS) continue;
+      const add=gap > limit+EPS ? 1:0;
+      for (let mode=add;mode<=1;mode++) {
+        const prev=cost[mode-add][j];
+        if (!prev) continue;
+        const extra=prev.extra+2*to.offset;
+        const count=prev.count+1+add;
+        const peak=Math.max(prev.peak, gap/(add+1));
+        const best=cost[mode][i];
+        // Prefer a few well spaced rests to taking every single bench.
+        const weight=extra+count*2+peak*.008;
+        if (!best || weight < best.weight) {
+          cost[mode][i]={weight,extra,count,peak,j,add};
+        }
+      }
+    }
+  }
+  let mode = cost[0][last] ? 0:1;
+  const end = cost[mode][last];
+  if (!end) return;
+  const total=length+end.extra, twice = repeated+end.extra;
+  if (Math.abs(total-wish)>wish*.2+EPS || twice>total/4+EPS) return;
+  const path=chain.flatMap(e => e.path.slice(0,-1));
+  path.push(chain.at(-1).path.at(-1));
+  const rests = [];
+  let proposed;
+  for (let i=last;i>0;) {
+    const {j,add}=cost[mode][i];
+    const from=stops[j],to=stops[i];
+    if (i<last) rests.push(to);
+    if (add) {
+      const at=(to.at+to.offset+from.at-from.offset)/2;
+      proposed = {at,offset:0,p:pointAt(path,at),proposed:true};
+      rests.push(proposed);
+    }
+    mode-=add;
+    i=j;
+  }
+  rests.reverse();
+  const legs=[];
+  let previous = stops[0];
+  for (const next of [...rests,stops[last]]) {
+    legs.push(next.at-previous.at+next.offset+previous.offset);
+    previous=next;
+  }
+  // Compact loops are easier to follow. Prefer them to zigzags of nearly
+  // identical lengths, and penalise every metre traversed twice.
+  let area = 0;
+  for (let i=1;i<path.length;i++) area += path[i-1][0]*path[i][1]-path[i][0]*path[i-1][1];
+  const compact = 2*Math.PI*Math.abs(area)/(length*length);
+  const score = Math.abs(total/wish-1)+.4*twice/total-.08*compact;
+  return {path,rests,legs,proposed,total,twice,score,links:chain.map(e=>e.id)};
+}
+
+// distance since last usable bench. Reaching a new one resets it to
+// the return trip from the seat to the path.
+function advance(link, previous, limit) {
+  let gap=previous, x=0;
+  for (const r of link.rests) {
+    gap+=r.at-x;
+    if (gap+r.offset<=limit+EPS) gap=Math.min(gap,r.offset);
+    x=r.at;
+  }
+  return gap+link.length-x;
+}
+
+export function solve(graph, wish, limit) {
+  if (!graph) return [];
+  const {links,adj,origin,points,start}=graph;
+  const home=lowerBounds(graph);
+  const small=links.length<=18;
+  let results=[], proposed, inspections=0;
+  const active=new Uint8Array(points.length), used=new Uint8Array(links.length);
+  const chain=[], seen=new Set();
+  const max=wish*1.2;
+  function consider(length,repeated) {
+    if (length<wish*.7-EPS || repeated>length/4+EPS) return;
+    const ids=chain.map(e=>e.id);
+    const key=ids.join(',');
+    if (seen.has(key)) return;
+    seen.add(key);
+    seen.add(ids.reverse().join(','));
+    const route=schedule(chain,length,limit,wish,repeated);
+    if (!route) return;
+    if (route.proposed) {
+      if (!proposed || route.score<proposed.score) proposed=route;
+      return;
+    }
+    // Keep genuinely different choices for the next-walk button.
+    const similar=results.findIndex(r=> r.links.filter(id=>ids.includes(id)).length > .8*Math.max(r.links.length,ids.length));
+    if (similar>=0) {
+      if (route.score>=results[similar].score) return;
+      results.splice(similar,1);
+    }
+    results.push(route);
+    results.sort((a,b)=>a.score-b.score);
+    if (results.length>4) results.pop();
+  }
+
+  // Small networks: enumerate closed walks (up to twice per edge).
+  // Large parks: search for simple cycles plus an optional shared stem.
+  // Aim each pass along a different circle, with a fixed exploration budget.
+  function pass(angle, sign, allowOne, budget) {
+    const r=wish/(2*Math.PI), cx=Math.cos(angle)*r, cy=Math.sin(angle)*r;
+    function visit(v, length, repeated, gap) {
+      if (--budget<0 || ++inspections>220000 || chain.length>512) return;
+      if (v===origin && chain.length) {
+        consider(length,repeated);
+        return;
+      }
+      if (!small && active[v]) {
+        const before = chain.length;
+        for (let i=chain.findIndex(e=>e.a===v)-1;i>=0;i--) {
+          const e=chain[i];
+          length+=e.length;
+          repeated+=2*e.length;
+          if (length>max+EPS || repeated>max/4+EPS) break;
+          chain.push(adj[e.b].find(o=>o.id===e.id));
+        }
+        if (chain.at(-1).b===origin) consider(length,repeated);
+        chain.length=before;
+        return;
+      }
+      active[v]++;
+      const t=sign*2*Math.PI*(length+Math.min(wish*.12,80))/wish;
+      const x=start[0]+cx-cx*Math.cos(t)+cy*Math.sin(t);
+      const y=start[1]+cy-cy*Math.cos(t)-cx*Math.sin(t);
+      const candidates=[];
+      for (const e of adj[v]) {
+        if (used[e.id]>=(small?2:1) || length+e.length+home[e.b]>max+EPS) continue;
+        const dup=repeated+(used[e.id]?2*e.length:0);
+        if (dup>max/4+EPS) continue;
+        const next=advance(e,gap,limit);
+        if (!allowOne && next>limit+EPS) continue;
+        const [px,py]=points[e.b];
+        candidates.push({e,dup,next,error:(px-x)**2+(py-y)**2});
+      }
+      candidates.sort((a,b)=>a.error-b.error);
+      for (const {e,dup,next} of candidates) {
+        if (budget<=0 || inspections>220000) break;
+        used[e.id]++;
+        chain.push(e);
+        visit(e.b,length+e.length,dup,next);
+        chain.pop();
+        used[e.id]--;
+      }
+      active[v]--;
+    }
+    visit(origin,0,0,0);
+  }
+  if (small) pass(0,1,true,220000);
+  else for (const allowOne of [false,true]) {
+    for (let i=0;i<24;i++) pass(i*Math.PI/6,i<12 ? 1:-1,allowOne,3600);
+    if (results.length) break;
+  }
+  return results.length ? results : proposed ? [proposed] : [];
+}
