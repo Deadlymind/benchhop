@@ -161,8 +161,7 @@ const check=async(name,engine)=>{
       const touch=await browser.newPage({hasTouch:true,isMobile:true});
       const session=await touch.context().newCDPSession(touch);
       await review({base,call:(method,args)=>session.send(method,args),
-        go:url=>touch.goto(url),run:code=>touch.evaluate(code),
-        until:code=>touch.waitForFunction(code),
+        go:url=>touch.goto(url),run:(fn,arg)=>touch.evaluate(fn,arg),
         size:(width,height)=>touch.setViewportSize({width,height})});
       await touch.close();
     }
