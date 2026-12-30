@@ -33,6 +33,7 @@ jobs:
 
       - name: Verify BenchHop routing on saved networks
         run: |
+          node test/immediate.mjs
           node test/proof.mjs
           node test/barriers.mjs
           node test/walk.mjs
