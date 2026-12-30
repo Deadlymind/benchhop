@@ -109,6 +109,11 @@ export function mapView(canvas,choose) {
     show(state,auto=true) {
       scene=state;
       if(auto) fit(); else repaint();
-    },zoom,fit
+    },
+    update(changes) {
+      if(scene) {Object.assign(scene,changes);repaint();}
+    },
+    centerOn(p) {fitted=false;center=p;scale=Math.max(4,scale);repaint();},
+    zoom,fit
   };
 }

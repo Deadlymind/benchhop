@@ -47,6 +47,30 @@ const check=async(name,engine)=>{
     assert.equal(await page.locator('#legs li').count(),6);
     assert.equal(await page.locator('#peak').textContent(),'197 m');
     const first=await page.locator('#legs').innerText();
+    await page.evaluate(()=>{
+      navigator.geolocation.watchPosition=ok=>{window.fix=ok;return 42;};
+      navigator.geolocation.clearWatch=id=>{window.stopped=id;};
+    });
+    await page.click('#walk');
+    await page.evaluate(()=>window.fix({coords:{latitude:48.8784002,longitude:2.3097786,accuracy:4}}));
+    assert.match(await page.locator('#distanceLeft').innerText(),/Bench 1/);
+    await page.click('#stop');
+    assert.equal(await page.evaluate(()=>window.stopped),42);
+    await page.click('#smooth');
+    await ready('monceau');
+    await page.click('#smooth');
+    await ready('monceau');
+    await page.click('#share');
+    await page.locator('#url').waitFor();
+    const shared=await page.locator('#url').inputValue();
+    assert(shared.includes('#walk1.'));
+    const friend=await browser.newPage();
+    await friend.goto(shared);
+    await friend.waitForFunction(()=>document.querySelector('#legs')?.children.length>0);
+    assert.equal(await friend.locator('#legs').innerText(),first);
+    await friend.close();
+    await page.reload();
+    await ready('monceau');
     await page.click('#next');
     assert.notEqual(await page.locator('#legs').innerText(),first);
     await page.click('#print');
@@ -98,6 +122,7 @@ const check=async(name,engine)=>{
     await page.click('#load');
     await page.waitForFunction(()=>document.querySelector('#where').innerText.startsWith('Near ') && !document.querySelector('#print').disabled);
     assert.deepEqual(await page.evaluate(()=>window.queries),['ovp.dresel.systems','overpass.private.coffee']);
+    // Remember the edited length.
     await page.locator('#wish').press('ArrowRight');
     await page.waitForFunction(()=>!document.querySelector('#print').disabled);
     const saved=await page.locator('#place').inputValue();

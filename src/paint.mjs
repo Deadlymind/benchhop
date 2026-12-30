@@ -184,6 +184,20 @@ export function draw(canvas,scene) {
   label(en.start,x,tagY,16,cream);
   disk(x,y,6,ink);line(cream,2.3);
 
+  if(scene.facilities && !printing) for(const {kind,p} of park.facilities) {
+    const [x,y]=screen(p);
+    if(!onMap([x,y])) continue;
+    disk(x,y,15,'#12487d');line(cream,2);
+    if(kind==='toilets') label(en.wc,x,y,11,cream);
+    else {
+      c.beginPath(); c.moveTo(x,y-9);c.bezierCurveTo(x-22,y+13,x+22,y+13,x,y-9);fill(cream);
+    }
+  }
+  if(scene.live && !printing) {
+    const [x,y]=screen(scene.live);
+    disk(x,y,16,'#125dde40');
+    disk(x,y,8,'#125dde');line('#fff',3);
+  }
   // North, scale, keyboard cursor.
   c.save();c.translate(25,29);
   disk(0,0,16,cream);line('#82947f',1);

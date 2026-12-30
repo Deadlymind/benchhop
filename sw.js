@@ -1,7 +1,7 @@
-const version='benchhop-v3';
+const version='benchhop-v4';
 const files=[
   './','./index.html','./404.html','./style.css','./icon.svg','./park.webp','./garden.svg',
-  './src/app.mjs','./src/examples.mjs','./src/en.mjs','./src/paths.mjs',
+  './src/frame.mjs','./src/walk.mjs','./app.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png','./src/app.mjs','./src/examples.mjs','./src/en.mjs','./src/paths.mjs',
   './src/route.mjs','./src/services.mjs','./src/map.mjs','./src/paint.mjs','./src/worker.mjs',
   './data/monceau.json','./data/stadtpark.json','./data/oosterpark.json'
 ];

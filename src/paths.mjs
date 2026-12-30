@@ -17,13 +17,26 @@ export const walkable = t => open(t) && t.area !== 'yes' && t.indoor !== 'yes' &
   (['footway', 'path', 'pedestrian', 'living_street', 'track'].includes(t.highway) ||
    (['cycleway', 'bridleway'].includes(t.highway) && ['yes', 'designated', 'permissive'].includes(t.foot)));
 
-export function readPark({elements}, projection) {
-  const points = [], edges = [], seats = [], barriers = [], index = new Map(), seen = new Set();
+export function smoothEnough(t) {
+  return !['cobblestone','unhewn_cobblestone','cobblestone:flattened','sett','pebblestone','stepping_stones'].includes(t.surface)
+    && !['very_bad','horrible','very_horrible','impassable'].includes(t.smoothness)
+    && !(+t.step_count>0) && t.highway!=='steps' && t.wheelchair!=='no';
+}
+export function readPark({elements}, projection, smooth=false) {
+  const points = [], edges = [], seats = [], facilities = [], barriers = [], index = new Map(), seen = new Set();
   const id = (key,p) => {
     if (!index.has(key)) index.set(key, points.push(p) - 1);
     return index.get(key);
   };
   for (const el of elements) {
+    if (['toilets','drinking_water'].includes(el.tags?.amenity) && open(el.tags)) {
+      const coords=el.type==='node' ? [el] : el.geometry;
+      if (coords?.length) {
+        const p=coords.map(projection.project).reduce(([a,b],[x,y])=>[a+x/coords.length,b+y/coords.length],[0,0]);
+        if(Math.abs(p[0])<=projection.width/2 && Math.abs(p[1])<=projection.height/2)
+          facilities.push({kind:el.tags.amenity,fee:el.tags.fee==='yes',p});
+      }
+    }
     if (el.tags?.amenity === 'bench' && el.type === 'node' && open(el.tags)) {
       seats.push({id: el.id, p: projection.project(el)});
     }
@@ -34,7 +47,7 @@ export function readPark({elements}, projection) {
       const points = el.geometry.map(projection.project);
       for (let i=1; i<points.length; i++) barriers.push([points[i-1],points[i]]);
     }
-    if (!walkable(t)) continue;
+    if (!walkable(t) || (smooth && !smoothEnough(t))) continue;
     let a;
     for (let i = 0; i < el.nodes.length; i++) {
       const p = el.geometry[i] && projection.project(el.geometry[i]);
@@ -53,7 +66,7 @@ export function readPark({elements}, projection) {
       a = b;
     }
   }
-  return {points, edges, seats, barriers};
+  return {points, edges, seats, barriers, facilities};
 }
 
 // Reject even a short detour when it touches a mapped obstacle. Use a

@@ -207,6 +207,43 @@ button{max-width:100%}
   #locate svg{display:block}
   #locate{width:44px}
 }
+[data-switch],.language{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:44px;border:1px solid var(--edge);border-radius:14px;text-decoration:none;position:relative}
+[data-switch]{font-weight:bold;padding-inline:13px}
+.language select{position:absolute;inset:0;opacity:0;padding:0;height:100%}
+.language:focus-within{outline:4px solid #285fde}
+.check,summary{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+.check{margin-top:6px}
+.check input{width:22px;height:22px;flex:none;accent-color:var(--ink);margin:0}
+summary{display:list-item;line-height:1.4;padding-block:10px;font-weight:bold}
+#amenities{align-self:center;max-width:100%}
+#amenities[open]{width:100%}
+#facilities{display:flex;flex-wrap:wrap;gap:8px;max-height:240px;overflow:auto;margin-top:10px}
+#facilities button{font-size:16px}
+#smoothNote,#amenityInfo,#note{color:var(--muted);font-size:16px}
+.actions,#tracking{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.actions{grid-column:1/-1}
+#url{min-height:44px;min-width:0;width:100%;padding:8px;border:1px solid var(--edge);border-radius:10px}
+#tracking{position:fixed;inset:10px 0 auto;z-index:3;margin:auto;width:min(94%,520px);background:var(--gold);border-radius:16px;padding:10px 16px;justify-content:space-between;font-weight:bold}
+#tracking span{flex:1}
+@media(max-width:1080px){[data-switch] span{display:none}[data-switch]{padding:0}}
+@media(max-width:615px){
+  header{gap:5px}
+  h1{font-size:24px}
+  h1 img{width:30px;height:30px}
+  .actions>*{flex:1 1 auto}
+}
+@media(max-width:370px){header h1{font-size:21px;gap:3px}header h1 img{width:24px;height:24px}}
+@media(max-width:345px){header h1 img{display:none}}
+@media(max-width:870px){
+  .check,#smoothNote{grid-column:1/-1}
+}
+@media(max-width:615px){
+  .places{width:100%}
+  #placeName{font-size:.9rem}
+  .field{grid-template-columns:auto auto}
+  .field label{overflow-wrap:anywhere}
+  .field output{font-size:1.22rem}
+}
 @media print{
   @page{margin:12mm}
   html{background:white}
@@ -216,7 +253,7 @@ button{max-width:100%}
   header{border:none;padding:0 0 10px;margin:0}
   header h1{font-size:22pt}
   h1 img{width:36px;height:36px}
-  .still,#canvas,#storage,#undoRow,.places,.zoom,footer,.skip,.tip,.legend,.credit,.controls,button,dialog,#status{display:none!important}
+  [data-switch],.language,.actions,#tracking,#amenities,.still,#canvas,#storage,#undoRow,.places,.zoom,footer,.skip,.tip,.legend,.credit,.controls,button,dialog,#status{display:none!important}
   .map{display:block}
   #paper{width:100%;height:100%;margin:0}
   .drawing{flex:none;min-height:0;height:98mm;width:100%;border-radius:0;box-shadow:none}

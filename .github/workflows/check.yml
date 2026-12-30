@@ -35,6 +35,7 @@ jobs:
         run: |
           node test/proof.mjs
           node test/barriers.mjs
+          node test/walk.mjs
 
       - name: Check the app in Chromium, Firefox and WebKit
         run: |

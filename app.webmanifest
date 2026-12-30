@@ -1,0 +1,20 @@
+{
+  "name": "BenchHop",
+  "short_name": "BenchHop",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fbfaf2",
+  "theme_color": "#112e25",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

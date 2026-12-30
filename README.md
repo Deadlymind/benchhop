@@ -1,4 +1,4 @@
-# BenchHop
+# [BenchHop](https://benchhop.deadlymind.com/)
 
 Pick a starting point and the furthest you want to walk between rests. BenchHop looks for a loop from that path, with a mapped seat within reach on every stretch. It opens on a real example in Paris. Vienna and Amsterdam are in the map menu.
 
@@ -11,11 +11,15 @@ With Node.js installed, run `node tools/serve.mjs` from this folder and open [Be
 - **Use my location** needs browser permission and a secure origin such as HTTPS or loopback. The crosshair beside it accepts coordinates directly. The route begins on the nearest mapped walking path. The app shows any approach of 2 m or more separately.
 - A dashed walk and a plus mean the proposed seat is needed. Copy the request for the town hall or print the proposal. Sometimes one bench cannot bridge the gaps or the paths do not form a suitable circuit. In that case try another start or distance.
 
+- **Start walking** uses live position on your device to estimate the distance to the next bench along the route. Keep the screen on. Switching tabs stops tracking. Readings with reported uncertainty over 35 m or more than 24 m off the route do not show a distance. At crossings or on shared stretches the estimate can point to the wrong leg.
+- **Save GPX** includes the track, seat detours, waypoints and a link back where it fits. **Copy walk link** puts the walk after the #. Anyone with the file or link can see the route. Example links restore the park and settings. Other links contain the route and seats themselves, without requesting the surrounding area. If a link is too large, use GPX. GPX, sharing and walking are disabled for a proposed seat until you choose a viable route.
+- **Toilets and drinking water** lists the places marked in the loaded area. Select one to centre the map. Detours to facilities do not count towards the displayed distance. The example extracts have partial coverage. **Avoid steps and cobbles** additionally rules out mapped cobbled and very rough paths, marked steps and wheelchair exclusions. Unmarked hazards may remain.
+
 ## Limits
 
 Seat positions, path access and distances are estimates. Maps can miss seats, show missing ones or put one on the other side of a barrier. Check your own route and conditions. This planner does not assess steps hidden in paths, slopes, surface quality, daylight, opening times or wheelchair access.
 
-The planner follows connected OpenStreetMap footways, paths, pedestrian streets, living streets and tracks, plus explicitly walkable cycleways and bridleways. It excludes mapped steps, indoor ways, pedestrian areas without a route line and several access restrictions. It uses a flat local projection and connects seats within 6 m of a path. The straight trip from path to seat and back counts in the length. If a loop already fits within one stretch it can have zero stops.
+The planner follows connected OpenStreetMap footways, paths, pedestrian streets, living streets and tracks, plus explicitly walkable cycleways and bridleways. It excludes mapped steps, indoor ways, pedestrian areas without a route line and several access restrictions. It uses a flat local projection and connects seats within 6 m of a path. Mapped water lines, barriers and building edges block seat detours. Unmapped obstacles, relations and unmapped water remain possible. The straight trip from path to seat and back counts in the length. If a loop already fits within one stretch it can have zero stops.
 
 The search compresses shape points into links, computes shortest distances home and explores closed walks. For large maps it tries different bearings around the start, with a bounded search for simple loops and shared entrances. A dynamic program chooses seats in route order, checking both ends of the walk. If necessary it tries one extra seat halfway along an overlong stretch. Results stay within 20% of the requested length. Both passes of any shared path and all seat detours count towards the 25% repeat limit. A search can miss a valid walk on a complex network.
 
@@ -42,6 +46,6 @@ Not tested on a physical walk, a real phone outdoors or a paper printer. Check w
 
 The map is rendered locally. There are no third-party tiles, analytics or accounts. The examples need no location. Only asking for a new area via location or coordinates sends a request. The Overpass query includes a box about 1.3 km across centred on coordinates rounded to 0.001°. The service sees that box and the requesting IP address. BenchHop tries the regional interpreter at `ovp.dresel.systems`, then `overpass.private.coffee` if the response is invalid or unavailable. Coverage can vary at regional borders. Maps near the poles or crossing the date line are unsupported.
 
-Browser storage keeps the last start and settings and up to four nearby maps with their selected points. Reusing a saved area avoids another request. Use **Privacy & map data → Clear saved places** to forget them and request fresh data. Browsers can also evict saved data.
+Browser storage keeps the last start and settings and up to four nearby maps with their selected points. Reusing a saved area avoids another request. Use **Privacy & map data → Clear saved places** to forget them and request fresh data. Undo keeps a temporary copy only in the open tab until you leave or reload. Browsers can also evict saved data. Walking mode neither sends nor saves individual readings. Changing the design with the header button sets a shared Loadout cookie for one year. Switching back clears it.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The three JSON extracts in [data](data/) use that licence. Each records the original Overpass query, bounding box, source and database timestamp (28 December 2026 UTC). Unused tags and redundant way bounds were removed. No synthetic benches or paths were added to the park files.

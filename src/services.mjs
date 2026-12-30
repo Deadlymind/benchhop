@@ -30,7 +30,7 @@ function validReply(data) {
 export async function loadArea(point,signal) {
   if (!validPoint(point)) throw Error('point');
   const bbox=box(point);
-  const query='[out:json][timeout:20][bbox:'+bbox+'];(way[highway];way[waterway];way[barrier];node[amenity=bench];node[natural=tree];way[natural~"^(water|wood|scrub)$"];way[leisure~"^(garden|park|playground|pitch)$"];way[building];way[landuse~"^(grass|forest)$"];way[amenity=fountain];);out body geom;';
+  const query='[out:json][timeout:20][bbox:'+bbox+'];(way[highway];way[waterway];way[barrier];node[amenity=bench];node[amenity~"^(toilets|drinking_water)$"];way[amenity~"^(toilets|drinking_water)$"];node[natural=tree];way[natural~"^(water|wood|scrub)$"];way[leisure~"^(garden|park|playground|pitch)$"];way[building];way[landuse~"^(grass|forest)$"];way[amenity=fountain];);out body geom;';
   let reason='busy';
   for (const endpoint of [first(point),fallback]) {
     if (signal.aborted) break;
