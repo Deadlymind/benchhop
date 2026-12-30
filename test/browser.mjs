@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {chromium,firefox,webkit} from 'playwright';
 import {serve} from '../tools/serve.mjs';
-import {printHasMap,metrics,check} from './repairs.mjs';
+import {printHasMap,metrics,check as checkMetrics} from './repairs.mjs';
 const server=serve();
 
 // Reject accidental external connections even in workers, without enabling
@@ -52,7 +52,7 @@ const check=async(name,engine)=>{
     await page.click('#print');
     assert(await page.evaluate(()=>window.printClicked));
     if(name==='chromium') assert(printHasMap(await page.pdf({format:'A4'})));
-    check(await page.evaluate(metrics));
+    checkMetrics(await page.evaluate(metrics));
     await page.click('#locate');
     await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('Location is off'));
     await page.click('#cancel');
