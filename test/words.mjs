@@ -19,3 +19,26 @@ for (const file of ['index.html','404.html','_new/index.html','_new/404.html']) 
   }
 }
 console.log(Object.keys(english).length,'marked phrases and static labels passed');
+// Identical labels are place names, brands, credits and shared spellings.
+const unchanged=new Set('name wc toilets facility monceau stadtpark oosterpark lat lon north start mapCredit license distance github tools notFound metres point printCredit'.split(' '));
+const {languages,loadPack}=await import('../tools/packs.mjs');
+globalThis.location.href='https://example.invalid/';
+for(const lang of languages) {
+  const pack=await loadPack(lang);
+  if(lang!=='en')for(const [k,v] of Object.entries(pack.words)) {
+    if(v===english[k])assert(unchanged.has(k),lang+' untranslated '+k);
+  }
+  globalThis.loadoutWords=Promise.resolve(pack);
+  const {words,locale}=await import('../src/words.mjs?lang='+lang);
+  assert.equal(locale,lang);
+  for(const count of [0,1,2,3,5,11,21,22,25,111]) {
+    const form=new Intl.PluralRules(lang).select(count);
+    const source=pack.forms.stopCount_other?.[form]||pack.words[form==='one'?'stopCount_one':'stopCount_other'];
+    assert.equal(words.stopCount(count).replace(/[\u2066\u2069]/g,''),source.replace('{count}',new Intl.NumberFormat(lang).format(count)));
+  }
+  const letter=words.letterText({lat:-37.23456,lon:132.23232},170,1100);
+  assert(!/[{}]/.test(letter));
+  assert(letter.includes(words.metres(170))&&letter.includes(words.metres(1100)));
+  assert(words.printCredit.includes('https://www.openstreetmap.org/copyright'));
+}
+console.log(languages.length,'languages, forms, letters, credits, placeholders passed');

@@ -1,0 +1,144 @@
+/* Set in the head before the first English node can paint. */
+html[data-arriving] body {visibility:hidden}
+html:lang(ar) :is(body,button,input,select,textarea,dialog,h1,h2,h3,p) {
+ font-family:'Noto Sans Arabic','Geeza Pro',Tahoma,Arial,sans-serif;
+ letter-spacing:normal;
+}
+html:lang(ur) :is(body,button,input,select,textarea,dialog,h1,h2,h3,p) {
+ font-family:'Noto Naskh Arabic','Noto Sans Arabic','Urdu Typesetting','Geeza Pro',Tahoma,Arial,sans-serif;
+ letter-spacing:normal;
+}
+html:lang(hi) :is(body,button,input,select,textarea,dialog,h1,h2,h3,p) {
+ font-family:'Nirmala UI','Kohinoor Devanagari','Noto Sans Devanagari',Mangal,sans-serif;
+ letter-spacing:normal;
+}
+html:lang(bn) :is(body,button,input,select,textarea,dialog,h1,h2,h3,p) {
+ font-family:'Nirmala UI','Kohinoor Bangla','Noto Sans Bengali',Vrinda,sans-serif;
+ letter-spacing:normal;
+}
+html:lang(ja) :is(body,button,input,select,textarea,dialog,h1,h2,h3,p) {
+ font-family:'Hiragino Sans','Yu Gothic UI',Meiryo,'Noto Sans JP',system-ui,sans-serif;
+ letter-spacing:normal;
+ line-break:strict;
+}
+html:lang(ko) :is(body,button,input,select,textarea,dialog,h1,h2,h3,p) {
+ font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',system-ui,sans-serif;
+ word-break:keep-all;
+}
+html:lang(zh) :is(body,button,input,select,textarea,dialog,h1,h2,h3,p) {
+ font-family:'PingFang SC','Microsoft YaHei','Noto Sans SC',system-ui,sans-serif;
+}
+html[dir=rtl] :is(canvas, video, code, pre, input[type=number], input[type=range], input[type=time], input[type=date], [data-map], [data-numeric]) {
+ direction:ltr;
+ unicode-bidi:isolate;
+}
+html[dir=rtl] :is(button,summary) {letter-spacing:normal}
+[data-language] option {background:Canvas;color:CanvasText;font:normal 16px/1.45 system-ui,sans-serif}
+
+/* Coordinates and route order are independent of text direction. */
+[dir=rtl] :is(.credit,#letter) {direction:rtl}
+[dir=rtl] :is(#legs small,#legs i,output,dd,#url) {direction:ltr;unicode-bidi:isolate}
+[dir=rtl] header #help {margin:0;margin-inline-start:auto}
+[dir=rtl] #privacy {margin:0;margin-inline-end:auto}
+[dir=rtl] .footnote b,[dir=rtl] #start {margin-inline:0 12px}
+[dir=rtl] .result h2 {padding-inline:0 82px;background-position:left center}
+[dir=rtl] .controls h2 {background-position:left center}
+[dir=rtl] .trip .picker,[dir=rtl] .places .picker {padding-inline:34px}
+[dir=rtl] .picker svg:first-child {left:auto;right:8px}
+[dir=rtl] .picker select+svg {left:8px;right:auto}
+[dir=rtl] .itinerary li {padding-inline:0 8px}
+[dir=rtl] :is(.result,.controls) h2:lang(ar),[dir=rtl] :is(.result,.controls) h2:lang(ur) {letter-spacing:normal}
+html:not(:lang(en)) :is(.mast h2, .result h2,.controls h2,dialog h2) {text-wrap:balance}
+html:not(:lang(en)) :is(.field label,#placeName,button,.check,h2,summary,li strong) {overflow-wrap:normal}
+html:not(:lang(en)) :is(.controls,.actions,.places,.map,.result,.request,.legend,.itinerary,.footnote,.field,li) {min-width:0}
+html:not(:lang(en)) :is(#limitValue,#wishValue,#stats dd) {font-family:inherit;letter-spacing:normal}
+html:not(:lang(en)) :is(.field,.check,button,.picker,.credit) {line-height:1.35}
+html:not(:lang(en)) .controls h2 {background-size:31% auto;padding-inline-end:33%}
+html:not(:lang(en)) .tip {text-wrap:pretty}
+html:is(:lang(hi),:lang(bn),:lang(ar),:lang(ur)) :is(.mast h2,h2,li,summary,button,.field label,.check,output,dd) {line-height:1.45;letter-spacing:normal}
+html:is(:lang(hi),:lang(bn),:lang(ar),:lang(ur)) :is(.mast h2,#stats dd) {line-height:1.32}
+html:lang(ur) :is(p,li,button,summary,.field label) {line-height:1.7}
+html:lang(vi) :is(.mast h2,.result h2,.controls h2) {line-height:1.26}
+html:not(:lang(en)) .legend {gap:6px 12px}
+html:not(:lang(en)) .legend>span {max-width:100%}
+html:not(:lang(en)) .credit {font-size:12px;overflow-wrap:normal}
+html:not(:lang(en)) #stats div {min-width:0}
+html:not(:lang(en)) #stats dt {text-wrap:balance}
+html:not(:lang(en)) .language select {min-width:0}
+html:not(:lang(en)) .picker {overflow:visible}
+html:not(:lang(en)) #facilities button {flex-wrap:wrap}
+html:not(:lang(en)) #status {overflow-wrap:normal}
+html:not(:lang(en)) [data-switch] {text-align:center}
+html:not(:lang(en))[data-look=new] .result h2 {padding:0}
+html:not(:lang(en))[data-look=new] .actions {grid-template-columns:repeat(2,minmax(0,1fr))}
+html:not(:lang(en))[data-look=new] .actions button {text-wrap:balance}
+@media screen and (min-width:801px) {
+  html:not(:lang(en))[data-look=new] .actions {grid-template-columns:1fr}
+}
+@media screen and (min-width:1021px) {
+  html:not(:lang(en))[data-look=new] .trip .places {flex:.96;flex-wrap:nowrap}
+  html:not(:lang(en))[data-look=new] .trip .picker {min-width:0}
+  html:not(:lang(en))[data-look=new] .trip .controls {grid-template-columns:1fr 1fr minmax(126px,.68fr);gap:0 18px}
+  html:not(:lang(en))[data-look=new] .field {align-self:stretch;grid-template-rows:1fr auto;grid-template-columns:minmax(0,1fr) auto}
+  html:not(:lang(en))[data-look=new] .field label {font-size:15px}
+  html:not(:lang(en))[data-look=new] .field output {font-size:1.12rem}
+  html:not(:lang(en))[data-look=new] #locate {min-width:48px}
+}
+@media screen and (max-width:1380px) {
+  html:not(:lang(en))[data-look=new] #locate span {display:none}
+  html:not(:lang(en))[data-look=new] #locate svg {display:block}
+}
+@media screen and (min-width:871px) and (max-width:1170px) {
+  html:not(:lang(en)) :is(header .tagline,[data-switch] span) {display:none}
+}
+@media screen and (max-width:800px) {
+  html:not(:lang(en)) #stats {gap:10px;justify-content:space-between}
+  html:not(:lang(en)) #stats div {flex:1 0 min-content}
+  html:not(:lang(en)) .mast h2 {letter-spacing:normal}
+}
+@media screen and (max-width:615px) {
+  html:not(:lang(en)) #locate {min-width:44px;padding:0}
+  html:not(:lang(en)) #locate span {display:none}
+  html:not(:lang(en)) #locate svg {display:block}
+  html:not(:lang(en)) .picker {min-width:0}
+  [dir=rtl] .places .picker,[dir=rtl] .trip .picker {padding-inline:10px 32px}
+  html:not(:lang(en)) .legend {gap:5px 10px}
+  html:not(:lang(en)) #legs li {grid-template-columns:auto minmax(0,1fr) auto}
+  html:not(:lang(en)) #stats dd {font-size:1.15rem}
+  html:not(:lang(en)) .field output {font-size:1.2rem}
+  html:not(:lang(en)) .actions button {min-width:0;max-width:100%;padding-inline:10px}
+  html:not(:lang(en))[data-look=new] .mast img {width:30%}
+  html:not(:lang(en))[data-look=new] .mast h2 {font-size:clamp(1.18rem,6.4vw,1.9rem)}
+  html:not(:lang(en)) #placeName {font-size:.88rem}
+  html:not(:lang(en)) .legend {text-align:center}
+}
+@media screen and (max-width:365px) {
+  html:not(:lang(en))[data-look=new] .actions {grid-template-columns:1fr}
+  html:not(:lang(en)) .actions button {width:100%}
+}
+@media print {
+  #letter {display:none}
+  #printedLetter {white-space:pre-wrap;overflow-wrap:normal;margin:8px 0}
+  .request {break-inside:avoid}
+  .request,.itinerary,.footnote {overflow:visible}
+  :root #stats div {flex:none}
+  :root #stats {gap:10px;flex-wrap:wrap}
+  :root .result h2 {padding:0}
+  html:not(:lang(en)) .itinerary li {break-inside:avoid}
+}
+
+@media screen and (max-width:365px){
+  :root:not([data-look]) header {gap:2px}
+  :root:not([data-look]) header h1 {font:800 18px/1.2 Arial,sans-serif;letter-spacing:-.05em}
+  :root:not([data-look]) header h1 img {display:none}
+}
+:root:not(:lang(en)) h1 span[data-t="name"]{font-family:Arial,sans-serif}
+.still{object-fit:contain}
+
+@media screen and (min-width:366px) and (max-width:410px) {
+  :root:not([data-look]):not(:lang(en)) header h1 {font-size:21px}
+  :root:not([data-look]):not(:lang(en)) header {gap:3px}
+}
+@media screen and (max-width:380px) {
+  :root:not([data-look]):not(:lang(en)) header h1 img {display:none}
+}

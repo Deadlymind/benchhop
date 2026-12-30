@@ -31,6 +31,14 @@ The first visit stores both designs and all three sample areas for offline use. 
 
 The preview uses Schibsted Grotesk under its [SIL Open Font License](fonts/schibsted-grotesk.OFL.txt).
 
+## Languages and offline use
+
+Both designs support English, French, Arabic, Turkish, Spanish, German, Italian, Portuguese, Dutch, Polish, Russian, Ukrainian, Hindi, Bengali, Indonesian, Vietnamese, Japanese, Korean, Simplified Chinese and Urdu. The globe changes language in place, including during a walk. An explicit `?lang=` choice takes priority over this browser’s saved preference, then its preferred languages and finally English. Shared walks omit the language so recipients can read them in their own.
+
+The selected translation is fetched from this site and cached for offline use. An unavailable language falls back to English. Map labels supplied by OpenStreetMap retain their own spelling. In Arabic and Urdu the controls read right to left, with the map and coordinates kept in their usual orientation. The GPX notes, stop names, town-hall request, printout and missing page use the same language as the planner.
+
+Run `node test/words.mjs` to check all 137 phrases per language, placeholders, line breaks, credits and plural forms. During packaging the runner creates both designs’ localised index and missing pages. The Caddy checks capture 320, 390 and 1440 px layouts for every language, with GPX, print and offline walking checks in Arabic, Japanese, Russian, German and Hindi.
+
 ## Proof
 
 Run `node test/proof.mjs`. All fixtures are local. The small-network answers are checked by an independent exhaustive search over the uncompressed edges. The proof recalculates distances from geometry, verifies mapped stops, checks every returned leg and measures repeated ground. Each suggested seat is inserted into the fixture and the planner has to find the resulting walk.

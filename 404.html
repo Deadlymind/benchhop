@@ -1,5 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title data-t="notFound">404 · BenchHop</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"></head>
+<html lang="en"><head><meta charset="utf-8">
+  <script src="/language-start.js"></script><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-t="notFound">404 · BenchHop</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css">  <link rel="stylesheet" href="/locale.css">
+</head>
 <body><main class="missing"><img src="/icon.svg" width="70" alt=""><h1 data-t="notFound">404 · BenchHop</h1><h2 data-t="missing">Page not found</h2><a href="/" data-t="back">Open BenchHop</a></main>
-<script type="module">import {translate} from '/src/words.mjs'; translate();</script></body></html>
+<script type="module">import {translate,locale} from '/src/words.mjs'; translate(); const a=document.querySelector('a');const u=new URL(a.href);if(locale!=='en')u.searchParams.set('lang',locale);a.href=u.href;</script></body></html>

@@ -17,6 +17,8 @@ export function draw(canvas,scene) {
   canvas.height=Math.round(h*dpr);
   const c=canvas.getContext('2d');
   c.scale(dpr,dpr);
+  const type=document.documentElement.lang==='en'?'Arial, sans-serif':getComputedStyle(document.body).fontFamily;
+  c.direction=document.documentElement.dir==='rtl'?'rtl':'ltr';
   c.lineJoin='round'; c.lineCap='round';
   const fill=color=>{c.fillStyle=color;c.fill();};
   const line=(color,width)=>{c.strokeStyle=color;c.lineWidth=width;c.stroke();};
@@ -27,7 +29,7 @@ export function draw(canvas,scene) {
     for (let i=1;i<ps.length;i++) c.lineTo(...ps[i]);
   };
   function label(text,x,y,size,color,halo=0) {
-    c.font='bold '+size+'px Arial, sans-serif';
+    c.font='bold '+size+'px '+type;
     c.textBaseline='middle'; c.textAlign='center';
     if(halo) {c.strokeStyle=cream;c.lineWidth=halo;c.strokeText(text,x,y);}
     c.fillStyle=color;c.fillText(text,x,y+.5);
@@ -195,7 +197,7 @@ export function draw(canvas,scene) {
   };
   const below=(printing || y<h-94 || x<w-270) && overlap(31)<overlap(-31);
   const tagY=y+(below?31:-31);
-  c.font='bold 16px Arial, sans-serif';
+  c.font='bold 16px '+type;
   const tag=Math.max(33,c.measureText(en.start).width/2+10);
   const tagX=Math.max(tag+2,Math.min(w-tag-2,x));
   c.beginPath();c.roundRect(tagX-tag,tagY-16,tag*2,32,modern?5:12);
@@ -207,8 +209,10 @@ export function draw(canvas,scene) {
   if(scene.facilities && !printing) for(const {kind,p} of park.facilities) {
     const [x,y]=screen(p);
     if(!onMap([x,y])) continue;
-    disk(x,y,15,'#12487d');line(cream,2);
-    if(kind==='toilets') label(en.wc,x,y,11,cream);
+    c.font='bold 12px '+type;
+    const r=kind==='toilets'?Math.max(15,c.measureText(en.wc).width/2+5):15;
+    disk(x,y,r,'#12487d');line('#fff',2);
+    if(kind==='toilets') label(en.wc,x,y,12,'#fff');
     else {
       c.beginPath(); c.moveTo(x,y-9);c.bezierCurveTo(x-22,y+13,x+22,y+13,x,y-9);fill(cream);
     }
@@ -227,7 +231,9 @@ export function draw(canvas,scene) {
   const right=13+unit*scale;
   const bar=[[13,h-16],[13,h-11],[right,h-11],[right,h-16]];
   path(bar);line(cream,5);line(ink,2);
-  label(en.metres(unit),(13+right)/2,h-25,12,ink,4);
+  const scaleLabel=en.metres(unit);
+  c.font='bold 12px '+type;
+  label(scaleLabel,Math.max(6+c.measureText(scaleLabel).width/2,(13+right)/2),h-25,12,ink,4);
   if(hover) {
     const [x,y]=screen(hover);
     for (const d of [0,1]) {

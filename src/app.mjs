@@ -1,4 +1,4 @@
-import {words as en,translate} from './words.mjs';
+import {words as en,translate,chooseLanguage} from './words.mjs';
 import {examples} from './examples.mjs';
 import {plane,readPark} from './paths.mjs';
 import {loadArea,box,saved,validPoint} from './services.mjs';
@@ -14,7 +14,7 @@ const select=$('place');
 let current, job, request, delay, backup, watch;
 const shared=()=>current?.id==='shared';
 const actions=document.querySelector('.actions');
-mountFrame(en,{pending:()=>!!(watch || request || backup || current?.unsaved || !$('storage').hidden)});
+mountFrame(en,{onLanguage:relabel,pending:()=>!!(watch || request || backup || current?.unsaved || !$('storage').hidden)});
 const view=mapView($('canvas'),p=>{
   if (current && !request && !shared() && !watch) {
     current.point=current.projection.coords(p);
@@ -53,14 +53,14 @@ function updateSliders() {
     input.style.setProperty('--value',100*(input.value-input.min)/(input.max-input.min)+'%');
   }
 }
-function show() {
+function show(changedLanguage=false) {
   const {routes,index,projection,start,offset}=current;
   const route=routes[index];
   const plus=route?.proposed;
   actions.hidden=!route||!!plus;
-  $('url').hidden=true;
+  if(!changedLanguage) $('url').hidden=true;
   set('note',shared()?en.sharedNote:en.contains);
-  $('walk').disabled=false;
+  $('walk').disabled=!!watch;
   $('smoothNote').hidden=!$('smooth').checked;
   $('amenities').hidden=shared();
   $('canvas').setAttribute('aria-label',shared()?en.sharedMap:en.map);
@@ -100,9 +100,11 @@ function show() {
     });
     if (plus) {
       $('letter').value=en.letterText(projection.coords(plus.p),+$('limit').value,route.total);
+      set('printedLetter',$('letter').value);
       set('copy',en.copy);
     }
   }
+  if(changedLanguage) return view.update({});
   view.show({...current,route,facilities:$('amenities').open});
   remember();
 }
@@ -118,6 +120,7 @@ function plan(index=0,wait=0) {
   updateSliders();
   if (!current) return;
   const scene=current;
+  scene.routes=null;
   const {point,park,projection}=scene;
   const wish=+$('wish').value,limit=+$('limit').value;
   current.index=index;
@@ -369,6 +372,34 @@ $('gpx').onclick=()=>{
   setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 };
 
+// Repaint the labels in the same tab. Keep GPS, the chosen alternate,
+// map position, unsaved areas, temporary Undo and pending requests intact.
+async function relabel(lang) {
+  const old=await chooseLanguage(lang);
+  if(!old) return;
+  const translated=text=>en[Object.keys(old).find(k=>old[k]===text)]||text;
+  const message=$('status').querySelector('span');
+  if(!$('status').hidden)status(translated(message.textContent),!!request);
+  if(!$('storage').hidden)set('storage',en.settingFailed);
+  for(const group of select.querySelectorAll('optgroup'))group.label=translated(group.label);
+  for(const option of select.options)option.textContent=placeLabel(option.value);
+  updateSliders();
+  if(!current)return;
+  set('where',placeLabel(current.id));
+  set('placeName',placeLabel(current.id));
+  set('source',en.snapshot(current.data.osm3s.timestamp_osm_base));
+  showFacilities();
+  if(current.routes) show(true);
+  else {
+    set('result',translated($('result').textContent));
+    view.update({});
+  }
+  if(watch) set('distanceLeft',watch.fix?distanceLabel(watch.fix):translated($('distanceLeft').textContent));
+}
+function distanceLabel(fix) {
+  return fix.index>=0?en.nextBench(fix.index+1,fix.left):fix.left>5?en.home(fix.left):en.arrived;
+}
+
 function stopWalking() {
   if(!watch) return;
   navigator.geolocation?.clearWatch(watch.id);
@@ -400,6 +431,7 @@ $('walk').onclick=()=>{
   try {
     session.id=navigator.geolocation.watchPosition(({coords})=>{
       if(watch!==session) return;
+      session.fix=null;
       const point={lat:coords.latitude,lon:coords.longitude};
       if(!validPoint(point) || !Number.isFinite(coords.accuracy) || coords.accuracy>35) {
         view.update({live:null});
@@ -410,7 +442,8 @@ $('walk').onclick=()=>{
       view.update({live:p});
       if(!fix) return set('distanceLeft',en.away);
       session.at=fix.at;
-      set('distanceLeft',fix.index>=0?en.nextBench(fix.index+1,fix.left):fix.left>5?en.home(fix.left):en.arrived);
+      session.fix=fix;
+      set('distanceLeft',distanceLabel(fix));
     },fail,{enableHighAccuracy:true,timeout:20000,maximumAge:4000});
   } catch {fail();}
 };
