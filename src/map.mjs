@@ -2,7 +2,7 @@ import {draw} from './paint.mjs';
 const bound=(x,a,b)=>Math.max(a,Math.min(x,b));
 
 export function mapView(canvas,choose) {
-  let scene, width, height, drag, hover, printing=false;
+  let scene, width, height, drag, hover;
   let center=[0,0], scale=1, fitted=true;
   const pos = e => {
     const rect=canvas.getBoundingClientRect();
@@ -12,20 +12,22 @@ export function mapView(canvas,choose) {
   const screen = ([x,y])=>[(x-center[0])*scale+width/2,(y-center[1])*scale+height/2];
   const repaint=()=>{
     if (!scene || !width || !height) return;
-    draw(canvas,{...scene,width,height,screen,scale,hover,printing});
+    draw(canvas,{...scene,width,height,screen,scale,hover});
   };
-  function fit() {
-    fitted=true;
-    hover=null;
-    if (!scene) return;
+  function frame(width,height,spare) {
     const {route,start,projection}=scene;
     const {width:w,height:h}=projection;
     const vertices=route ? route.path : [start,[-w/2,-h/2],[w/2,h/2]];
     const x=vertices.map(p=>p[0]),y=vertices.map(p=>p[1]);
     const l=Math.min(...x),r=Math.max(...x),t=Math.min(...y),b=Math.max(...y);
-    const spare=printing ? 0:44;
-    scale=Math.min((width-60-spare)/Math.max(30,r-l),(height-104)/Math.max(30,b-t));
-    center=[(l+r)/2+spare/2/scale,(b+t)/2];
+    const scale=Math.min((width-60-spare)/Math.max(30,r-l),(height-104)/Math.max(30,b-t));
+    return {center:[(l+r)/2+spare/2/scale,(b+t)/2],scale};
+  }
+  function fit() {
+    fitted=true;
+    hover=null;
+    if (!scene || !width || !height) return;
+    ({scale,center}=frame(width,height,44));
     repaint();
   }
   function zoom(by,about=[width/2,height/2]) {
@@ -93,8 +95,15 @@ export function mapView(canvas,choose) {
     e.preventDefault();
     zoom(e.deltaY>0 ? .8:1.25,pos(e));
   },{passive:false});
-  window.addEventListener('beforeprint',()=>{printing=true;fitted=true;resize();});
-  window.addEventListener('afterprint',()=>{printing=false;resize();});
+  // Print into an independent canvas. Print layout can make the live
+  // canvas zero pixels high before ResizeObserver sees the paper size.
+  window.addEventListener('beforeprint',()=>{
+    if(!scene) return;
+    const width=720,height=380;
+    const {center:[left,top],scale}=frame(width,height,0);
+    const screen=([x,y])=>[(x-left)*scale+width/2,(y-top)*scale+height/2];
+    draw(document.getElementById('paper'),{...scene,width,height,scale,screen,printing:true});
+  });
   resize();
   return {
     show(state,auto=true) {

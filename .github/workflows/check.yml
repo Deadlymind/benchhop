@@ -32,7 +32,9 @@ jobs:
           done
 
       - name: Verify BenchHop routing on saved networks
-        run: node test/proof.mjs
+        run: |
+          node test/proof.mjs
+          node test/barriers.mjs
 
       - name: Check the app in Chromium, Firefox and WebKit
         run: |

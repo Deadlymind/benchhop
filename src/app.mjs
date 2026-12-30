@@ -9,7 +9,7 @@ const $=id=>document.getElementById(id);
 const set=(id,text)=>{$(id).textContent=text;};
 const stateKey='benchhop-view-v1';
 const select=$('place');
-let current, job, request, delay;
+let current, job, request, delay, backup;
 const view=mapView($('canvas'),p=>{
   if (current && !request) {
     current.point=current.projection.coords(p);
@@ -25,12 +25,19 @@ function status(message='',loading=false) {
   $('status').querySelector('span').textContent=message;
   set('cancel',loading?en.cancel:en.dismiss);
 }
+function settings() {
+  const {id,point,index}=current;
+  return {id,point,index,limit:+$('limit').value,wish:+$('wish').value};
+}
 function remember() {
   if (!current) return;
-  const {id,point,index}=current;
   try {
-    localStorage.setItem(stateKey,JSON.stringify({id,point,index,limit:+$('limit').value,wish:+$('wish').value}));
-  } catch { /* Storage may be disabled. */ }
+    localStorage.setItem(stateKey,JSON.stringify(settings()));
+    $('storage').hidden=true;
+  } catch {
+    $('storage').hidden=false;
+    set('storage',en.settingFailed);
+  }
 }
 function updateSliders() {
   for (const id of ['limit','wish']) {
@@ -164,6 +171,7 @@ function openMap(id,data,point,settings) {
     $('wish').value=settings.wish;
   }
   current={id,data,point,park,projection};
+  set('placeName',en[id] || id.split('|')[1]);
   set('where',en[id] || id.split('|')[1]);
   set('source',en.snapshot+' · '+data.osm3s.timestamp_osm_base.slice(0,10));
   plan(settings?.index);
@@ -239,17 +247,37 @@ $('coords').onsubmit=e=>{
 $('help').onclick=()=>{$('info').showModal();$('info').scrollTop=0;};
 $('privacy').onclick=()=>{$('info').showModal();$('dataInfo').focus();};
 $('clear').onclick=async()=>{
-  request?.abort();
-  current=null;
-  clearTimeout(delay);
-  job?.terminate();
+  if(!current) return;
+  const previous={view:settings(),data:current.data};
+  const signal=begin(en.loading);
   $('info').close();
-  $('coords').reset();
-  try {localStorage.removeItem(stateKey);} catch { /* unavailable */ }
-  await saved('clear').catch(()=>{});
-  await refreshPlaces();
-  await choose(examples[0].id);
-  status(en.cleared);
+  try {
+    previous.areas=await saved('clear');
+    backup=previous;
+    $('undoRow').hidden=false;
+    try {localStorage.removeItem(stateKey);} catch { /* flagged by remember */ }
+    if(signal.aborted) return;
+    $('coords').reset();
+    await refreshPlaces();
+    if(signal.aborted) return;
+    await choose(examples[0].id);
+    status(en.cleared);
+  } catch {if(!signal.aborted) done(en.resetFailed);}
+};
+$('undo').onclick=async()=>{
+  if(!backup) return;
+  const signal=begin(en.loading);
+  const {view,data,areas}=backup;
+  try {
+    await saved('restore',null,areas);
+    if(signal.aborted) return;
+    await refreshPlaces();
+    if(signal.aborted) return;
+    openMap(view.id,data,view.point,view);
+    backup=null;
+    $('undoRow').hidden=true;
+    done(en.restored);
+  } catch {if(!signal.aborted) done(en.restoreFailed);}
 };
 
 async function init() {

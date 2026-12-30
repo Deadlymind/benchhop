@@ -30,7 +30,9 @@ jobs:
           done
 
       - name: Verify BenchHop routing on saved networks
-        run: node test/proof.mjs
+        run: |
+          node test/proof.mjs
+          node test/barriers.mjs
 
       - name: Check the app in Chromium, Firefox and WebKit
         run: |
@@ -41,7 +43,7 @@ jobs:
       - name: Pack BenchHop
         run: |
           mkdir site
-          cp -r index.html 404.html style.css icon.svg garden.svg sw.js data src site
+          cp -r index.html 404.html style.css icon.svg garden.svg park.webp sw.js data src site
           tar -czf site.tar.gz -C site $(ls site)
           sha256sum site.tar.gz | cut -d' ' -f1 > site.sha256
 

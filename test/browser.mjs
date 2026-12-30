@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {chromium,firefox,webkit} from 'playwright';
-import {server} from '../tools/serve.mjs';
+import {serve} from '../tools/serve.mjs';
+import {printHasMap,metrics,check} from './repairs.mjs';
+const server=serve();
 
 // Reject accidental external connections even in workers, without enabling
 // Playwright routing, which can bypass service-worker navigation in Firefox.
@@ -49,6 +51,8 @@ const check=async(name,engine)=>{
     assert.notEqual(await page.locator('#legs').innerText(),first);
     await page.click('#print');
     assert(await page.evaluate(()=>window.printClicked));
+    if(name==='chromium') assert(printHasMap(await page.pdf({format:'A4'})));
+    check(await page.evaluate(metrics));
     await page.click('#locate');
     await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('Location is off'));
     await page.click('#cancel');
@@ -99,6 +103,14 @@ const check=async(name,engine)=>{
     const saved=await page.locator('#place').inputValue();
     await page.evaluate(async()=>{await navigator.serviceWorker.ready;});
     await page.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated');
+    await page.click('#privacy');
+    await page.click('#clear');
+    await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('cleared'));
+    await page.click('#cancel');
+    await page.click('#undo');
+    await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('back'));
+    await page.click('#cancel');
+    await ready(saved);
     await context.setOffline(true);
     await page.reload();
     await ready(saved);
@@ -106,6 +118,14 @@ const check=async(name,engine)=>{
     await page.selectOption('#place','stadtpark');
     await ready('stadtpark');
     assert.deepEqual(await page.evaluate(()=>window.queries),[]);
+    await page.evaluate(()=>{Object.defineProperty(window,'localStorage',{get(){throw Error('full')}});});
+    await page.locator('#wish').press('ArrowRight');
+    await page.locator('#storage').waitFor();
+    const noJS=await browser.newPage({javaScriptEnabled:false});
+    await noJS.goto(base);
+    assert(await noJS.locator('.still').isVisible());
+    assert((await noJS.locator('body').innerText()).includes('Turn on JavaScript'));
+    await noJS.close();
     assert.deepEqual(errors,[]);
     console.log(name,'passed desktop, 390, 360, keyboard, no location, saved fallback, offline reload and suggestion checks');
   } finally {await browser.close();}

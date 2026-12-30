@@ -1,6 +1,6 @@
-const version='benchhop-v2';
+const version='benchhop-v3';
 const files=[
-  './','./index.html','./404.html','./style.css','./icon.svg','./garden.svg',
+  './','./index.html','./404.html','./style.css','./icon.svg','./park.webp','./garden.svg',
   './src/app.mjs','./src/examples.mjs','./src/en.mjs','./src/paths.mjs',
   './src/route.mjs','./src/services.mjs','./src/map.mjs','./src/paint.mjs','./src/worker.mjs',
   './data/monceau.json','./data/stadtpark.json','./data/oosterpark.json'

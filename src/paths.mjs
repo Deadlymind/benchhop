@@ -18,7 +18,7 @@ export const walkable = t => open(t) && t.area !== 'yes' && t.indoor !== 'yes' &
    (['cycleway', 'bridleway'].includes(t.highway) && ['yes', 'designated', 'permissive'].includes(t.foot)));
 
 export function readPark({elements}, projection) {
-  const points = [], edges = [], seats = [], index = new Map(), seen = new Set();
+  const points = [], edges = [], seats = [], barriers = [], index = new Map(), seen = new Set();
   const id = (key,p) => {
     if (!index.has(key)) index.set(key, points.push(p) - 1);
     return index.get(key);
@@ -27,7 +27,14 @@ export function readPark({elements}, projection) {
     if (el.tags?.amenity === 'bench' && el.type === 'node' && open(el.tags)) {
       seats.push({id: el.id, p: projection.project(el)});
     }
-    if (el.type !== 'way' || !el.tags || !walkable(el.tags)) continue;
+    if (el.type !== 'way' || !el.tags) continue;
+    const t = el.tags;
+    if (t.natural==='water' || t.amenity==='fountain' || t.waterway ||
+        (t.barrier && t.barrier!=='no') || t.building) {
+      const points = el.geometry.map(projection.project);
+      for (let i=1; i<points.length; i++) barriers.push([points[i-1],points[i]]);
+    }
+    if (!walkable(t)) continue;
     let a;
     for (let i = 0; i < el.nodes.length; i++) {
       const p = el.geometry[i] && projection.project(el.geometry[i]);
@@ -46,7 +53,19 @@ export function readPark({elements}, projection) {
       a = b;
     }
   }
-  return {points, edges, seats};
+  return {points, edges, seats, barriers};
+}
+
+// Reject even a short detour when it touches a mapped obstacle. Use a
+// bounding box first, then check which side of each line the endpoints lie on.
+function blocked(p,q,segments) {
+  const side=([x,y],[a,b],[u,v])=>(a-x)*(v-y)-(b-y)*(u-x);
+  return segments?.some(([a,b])=>{
+    for (const i of [0,1]) {
+      if (Math.max(p[i],q[i])<Math.min(a[i],b[i]) || Math.max(a[i],b[i])<Math.min(p[i],q[i])) return false;
+    }
+    return side(p,q,a)*side(p,q,b)<=0 && side(a,b,p)*side(a,b,q)<=0;
+  });
 }
 
 export function along(a,b,t) {
@@ -104,7 +123,7 @@ export function network(park, start) {
     const candidates = buckets.get(cell(seat.p[0])+','+cell(seat.p[1]));
     if (!candidates) continue;
     const snap = nearest({points,edges:candidates},seat.p);
-    if (!snap || snap.offset > 6) continue;
+    if (!snap || snap.offset > 6 || (snap.offset>0 && blocked(seat.p,snap.p,park.barriers))) continue;
     const {edge, t, offset} = snap;
     if (t === 0 || t === 1) {
       const node = t === 0 ? edge.a : edge.b;

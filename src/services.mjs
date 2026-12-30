@@ -30,7 +30,7 @@ function validReply(data) {
 export async function loadArea(point,signal) {
   if (!validPoint(point)) throw Error('point');
   const bbox=box(point);
-  const query='[out:json][timeout:20][bbox:'+bbox+'];(way[highway];node[amenity=bench];node[natural=tree];way[natural~"^(water|wood|scrub)$"];way[leisure~"^(garden|park|playground|pitch)$"];way[building];way[landuse~"^(grass|forest)$"];way[amenity=fountain];);out body geom;';
+  const query='[out:json][timeout:20][bbox:'+bbox+'];(way[highway];way[waterway];way[barrier];node[amenity=bench];node[natural=tree];way[natural~"^(water|wood|scrub)$"];way[leisure~"^(garden|park|playground|pitch)$"];way[building];way[landuse~"^(grass|forest)$"];way[amenity=fountain];);out body geom;';
   let reason='busy';
   for (const endpoint of [first(point),fallback]) {
     if (signal.aborted) break;
@@ -77,7 +77,17 @@ export async function saved(action,key,value) {
       };
     } else if (action==='list') request=areas.getAllKeys();
     else if (action==='read') request=areas.get(key);
-    else if (action==='clear') request=areas.clear();
+    else if (action==='clear') {
+      const keys=areas.getAllKeys();
+      request=areas.getAll();
+      areas.clear();
+      tx.oncomplete=()=>{store.close();resolve(keys.result.map((key,i)=>[key,request.result[i]]));};
+      tx.onabort=()=>{store.close();reject(tx.error);};
+      return;
+    } else if (action==='restore') {
+      for(const [id,data] of value) areas.put(data,id);
+      request=areas.getAllKeys();
+    }
     tx.oncomplete=()=>{store.close();resolve(request.result);};
     tx.onabort=()=>{store.close();reject(tx.error);};
   });
