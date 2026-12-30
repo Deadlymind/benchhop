@@ -23,6 +23,14 @@ The planner follows connected OpenStreetMap footways, paths, pedestrian streets,
 
 The search compresses shape points into links, computes shortest distances home and explores closed walks. For large maps it tries different bearings around the start, with a bounded search for simple loops and shared entrances. A dynamic program chooses seats in route order, checking both ends of the walk. If necessary it tries one extra seat halfway along an overlong stretch. Results stay within 20% of the requested length. Both passes of any shared path and all seat detours count towards the 25% repeat limit. A search can miss a valid walk on a complex network.
 
+## Two designs
+
+[Classic](https://benchhop.deadlymind.com/?look=classic) and [new](https://benchhop.deadlymind.com/?look=new) use the same planner and saved places. The new map uses a blue route and square numbered stops. The theme follows your system until you choose light or dark. Both print the same fitted map. If a position watch, pending request, temporary Undo or unsaved walk is active, the design button opens another tab to keep this page intact.
+
+The first visit stores both designs and all three sample areas for offline use. A second visit without a connection opens the last design. New places need internet access. Shared links from the new design open that design for the visit.
+
+The preview uses Schibsted Grotesk under its [SIL Open Font License](fonts/schibsted-grotesk.OFL.txt).
+
 ## Proof
 
 Run `node test/proof.mjs`. All fixtures are local. The small-network answers are checked by an independent exhaustive search over the uncompressed edges. The proof recalculates distances from geometry, verifies mapped stops, checks every returned leg and measures repeated ground. Each suggested seat is inserted into the fixture and the planner has to find the resulting walk.
@@ -37,6 +45,8 @@ Run `node test/proof.mjs`. All fixtures are local. The small-network answers are
 | Parc Monceau, Paris | 900 | 900.0 | 200 | 196.7 | 3.0% |
 | Stadtpark, Vienna | 1,200 | 1,200.9 | 200 | 199.7 | 5.1% |
 | Oosterpark, Amsterdam | 1,000 | 982.1 | 250 | 237.5 | 3.6% |
+
+Additional local checks cover 20 blocked bench detours, 5 unobstructed controls, 12 GPX tracks and corresponding links, including damaged links. The three park extracts contain no known drinking-water points, so the drinking-water check uses a saved synthetic fixture. The [next workflow](../../actions/workflows/check.yml) checks the planner, text, both designs and offline switching in three engines with Caddy. It publishes nothing.
 
 The [Publish workflow](../../actions/workflows/publish.yml) runs the proof and Playwright checks in Chromium, Firefox and WebKit on pushes to main. It packages the static files as the `live` release after successful checks. The browser checks use saved replies, including a simulated 200 error page and fallback.
 

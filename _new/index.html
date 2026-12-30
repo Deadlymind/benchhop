@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en" data-look="new">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbfaf2">
+  <meta name="referrer" content="no-referrer">
+  <title data-t="title">BenchHop · Round walks with rest stops</title>
+  <meta name="description" data-content="description" content="Find a round walk with a bench within reach.">
+  <link rel="canonical" href="https://benchhop.deadlymind.com/">
+  <meta property="og:title" data-content="name" content="BenchHop">
+  <meta property="og:type" content="website">
+  <meta property="og:description" data-content="description" content="Find a round walk with a bench within reach.">
+  <meta property="og:url" content="https://benchhop.deadlymind.com/">
+  <meta property="og:image" content="https://benchhop.deadlymind.com/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" data-content="name" content="BenchHop">
+  <meta name="twitter:description" data-content="description" content="Find a round walk with a bench within reach.">
+  <meta name="twitter:image" content="https://benchhop.deadlymind.com/share.jpg">
+  <link rel="manifest" href="./app.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+  <link rel="icon" href="./icon.svg">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./src/app.mjs"></script>
+  <link rel="stylesheet" href="/new.css">
+  <link rel="preload" href="/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("loadout.theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")}catch{}</script>
+</head>
+<body>
+  <a class="skip" href="#limit" data-t="skip"></a>
+  <header>
+    <h1><svg aria-hidden="true" viewBox="0 0 40 40"><path d="M6 8h28v4H6zm0 8h28v4H6zm-2 8h32v3H4zM10 27v6m20-6v6"/></svg><span data-t="name">BenchHop</span></h1>
+    <button id="help" class="quiet" data-label="how">?</button>
+    <button id="print" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 18H3V8h18v10h-3M6 14h12v7H6zM17 11h1"/></svg><span data-t="print"></span></button>
+    <a data-switch href="?look=classic"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 3h7v14a3.5 3.5 0 0 1-7 0ZM11 8l5-5 5 5-11 11M5 20h16v-7h-5"/><circle cx="7.5" cy="17" r=".5"/></svg><span data-t="classicDesign">Classic design</span></a>
+    <label class="language"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3q-8 9 0 18 8-9 0-18"/></svg><select data-language></select></label>
+    <button data-theme-toggle><svg class="night" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14A10 10 0 0 1 10 3a9 9 0 1 0 11 11Z"/></svg><svg class="day" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></svg></button>
+  </header>
+  <div class="mast">
+    <div><h2 data-t="headline">Take a seat along the way</h2><p data-t="description">Find a round walk with a bench within reach.</p></div>
+    <img alt="" src="/park-scene.svg" width="460" height="134">
+  </div>
+  <noscript><p data-t="still">An example loop through Parc Monceau in Paris. Turn on JavaScript to plan your walk.</p></noscript>
+  <div id="storage" role="status" hidden></div>
+  <div id="undoRow" hidden><span data-t="clearedHint"></span><button id="undo" data-t="undo"></button></div>
+  <main>
+    <div id="status" role="status" hidden><span></span><button id="cancel" data-t="cancel"></button></div>
+    <div id="tracking" role="status" hidden><span id="distanceLeft"></span><button id="stop" data-t="stopWalk"></button></div>
+    <div class="trip"><section class="places" data-label="place">
+      <label class="picker">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span id="placeName" aria-hidden="true" data-t="monceau">Parc Monceau, Paris</span>
+        <select id="place" data-label="place"></select>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+      </label>
+      <button id="locate" data-label="location"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m21 3-7 18-3-8-8-3Z"/></svg><span data-t="location"></span><span data-t="shortLocation"></span></button>
+      <button id="other" class="quiet" data-label="other"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5M12 11v2"/></svg></button>
+    </section>
+    <section class="controls">
+      <h2 data-t="settings"></h2>
+      <div class="field">
+        <label for="limit" data-t="limit">Rest after at most</label><output for="limit" id="limitValue"></output>
+        <input type="range" id="limit" min="100" max="800" step="10" value="200">
+      </div>
+      <div class="field">
+        <label for="wish" data-t="wish">Walk length</label><output for="wish" id="wishValue"></output>
+        <input type="range" id="wish" min="300" max="3000" step="50" value="900">
+      </div>
+      <label class="check"><input id="smooth" type="checkbox"><span data-t="smooth"></span></label>
+      <p id="smoothNote" hidden data-t="smoothNote"></p>
+      <p class="tip" data-t="tap"></p>
+    </section>
+    </div>
+    <section class="map">
+      <div class="drawing">
+        <img class="still" alt="" src="/atlas.webp">
+        <canvas id="paper" class="printOnly" aria-hidden="true"></canvas>
+        <canvas id="canvas" tabindex="0" role="application" data-label="map" aria-describedby="keys"></canvas>
+        <div class="zoom">
+          <button id="in" data-label="zoomIn">+</button>
+          <button id="out" data-label="zoomOut">−</button>
+          <button id="fit" data-label="fit"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+        </div>
+        <a class="credit" href="https://www.openstreetmap.org/copyright" data-t="mapCredit"></a>
+      </div>
+      <div class="legend">
+        <span><i class="routeKey"></i><span data-t="path"></span></span>
+        <span><i class="restKey"></i><span data-t="seats"></span></span>
+        <span><i class="seatKey"></i><span data-t="allSeats"></span></span>
+      </div>
+      <details id="amenities"><summary data-t="facilities"></summary><p id="amenityInfo"></p><div id="facilities"></div></details>
+      <p id="offset" hidden></p>
+    </section>
+    <section class="result" aria-live="polite" aria-atomic="true">
+      <h2 id="result"></h2>
+      <p id="explain" hidden></p>
+      <dl id="stats">
+        <div><dt data-t="distance"></dt><dd id="length"></dd></div>
+        <div><dt data-t="count"></dt><dd id="count"></dd></div>
+        <div><dt data-t="peak"></dt><dd id="peak"></dd></div>
+      </dl>
+      <button id="next" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h3c5 0 7 10 12 10h3m-4-4 4 4-4 4M3 17h3c1 0 2-.4 3-1.5M14 9c1-1 2-2 4-2h3m-4-4 4 4-4 4"/></svg><span data-t="alternative"></span></button>
+    </section>
+    <section class="actions" hidden>
+      <button id="walk"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="14" cy="4" r="2"/><path d="M19 12l-4-2-2-3-5 1-3 5m7-5-2 7 5 2 1 5m-6-7-2 5-3 2"/></svg><span data-t="walk"></span></button>
+      <button id="gpx" class="quiet" data-t="gpx"></button>
+      <button id="share" class="quiet" data-t="share"></button>
+      <input id="url" readonly hidden data-label="link">
+      <p id="note" data-t="contains"></p>
+    </section>
+    <section class="request" hidden>
+      <h2 data-t="letter"></h2>
+      <textarea readonly id="letter" data-label="letter"></textarea>
+      <button data-t="copy" id="copy"></button>
+    </section>
+    <section class="itinerary">
+      <h2 data-t="routeList"></h2>
+      <p id="start"></p>
+      <ol id="legs"></ol>
+    </section>
+    <div class="footnote">
+      <b id="where"></b>
+      <span id="source"></span>
+      <p data-t="caution"></p>
+      <span class="printOnly" data-t="printCredit">© OpenStreetMap contributors · https://www.openstreetmap.org/copyright</span>
+    </div>
+  </main>
+  <footer>
+    <button id="privacy" data-t="privacy"></button>
+    <a href="https://github.com/Deadlymind/benchhop" data-t="github"></a>
+    <a href="https://deadlymind.com/en/loadout" data-t="tools"></a>
+  </footer>
+  <dialog id="info">
+    <h2 data-t="how"></h2>
+    <p data-t="howText"></p>
+    <p data-t="howWalk"></p>
+    <p id="keys" data-t="keys"></p>
+    <p data-t="caution"></p>
+    <h2 id="dataInfo" tabindex="-1" data-t="privacy"></h2>
+    <p data-t="privacyText"></p>
+    <p data-t="privacyLocal"></p>
+    <p data-t="privacyWalk"></p>
+    <p data-t="cookie"></p>
+    <p><a href="https://www.openstreetmap.org/copyright" data-t="mapCredit"></a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" data-t="license"></a></p>
+    <button id="clear" class="quiet" data-t="forget"></button>
+    <form method="dialog"><button data-t="back"></button></form>
+  </dialog>
+  <dialog id="manual">
+    <form id="coords">
+      <h2 data-t="coordinates"></h2>
+      <label><span data-t="lat"></span><input type="number" min="-85" max="85" step="any" required id="lat"></label>
+      <label><span data-t="lon"></span><input type="number" min="-179.9" max="179.9" step="any" required id="lon"></label>
+      <p data-t="privacyBrief"></p>
+      <button id="load" data-t="go"></button>
+      <button type="button" id="dismiss" class="quiet" data-t="cancel"></button>
+    </form>
+  </dialog>
+</body>
+</html>

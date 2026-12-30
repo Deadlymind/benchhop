@@ -44,6 +44,7 @@ export function mapView(canvas,choose) {
     height=canvas.clientHeight;
     if (fitted) fit(); else repaint();
   }
+  window.addEventListener('loadout-theme',repaint);
   new ResizeObserver(resize).observe(canvas);
   canvas.onpointerdown=e=>{
     if (e.button!==0 || !scene) return;

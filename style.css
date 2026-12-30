@@ -37,7 +37,7 @@ main{display:grid;gap:16px 30px;grid-template-columns:minmax(332px,30%) minmax(0
 #status{position:fixed;z-index:4;top:10px;left:50%;transform:translateX(-50%);width:min(94%,680px);box-shadow:0 6px 28px #09221f26}
 .picker{position:relative;flex:1;min-width:0}
 .picker svg{position:absolute;pointer-events:none;left:15px}
-.picker svg+select+svg{left:auto;right:15px;width:20px}
+.picker select+svg{left:auto;right:15px;width:20px}
 select{height:48px;display:block;min-height:0;min-width:0;width:100%;padding:0 44px;background:none;border:none;appearance:none;outline:0!important;text-overflow:ellipsis;font-size:20px}
 #locate{background:var(--gold);color:var(--ink);border-color:var(--gold)}
 #locate:hover{background:#ffcd1e}
@@ -109,7 +109,7 @@ dialog button{width:100%}
   .places{gap:8px}
   select{font-size:17px;padding:0 34px}
   .picker svg{left:10px;width:20px}
-  .picker svg+select+svg{right:8px}
+  .picker select+svg{right:8px}
   #locate{padding-inline:10px;font-size:16px;gap:6px}
   .controls,.result{padding:20px}
 }
@@ -141,7 +141,7 @@ dialog button{width:100%}
   .picker{min-height:46px;border-radius:12px}
   select{font-size:17px;height:44px;padding:0 30px}
   .picker svg{left:7px}
-  .picker svg+select+svg{right:6px}
+  .picker select+svg{right:6px}
   #locate{min-height:46px;white-space:nowrap;padding:0 8px;border-radius:13px;font-size:15px}
   #locate span:last-child{display:inline}
   #locate span:first-of-type{display:none}
@@ -246,7 +246,7 @@ summary{display:list-item;line-height:1.4;padding-block:10px;font-weight:bold}
 }
 @media print{
   @page{margin:12mm}
-  html{background:white}
+  :root{background:white}
   *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
   body{width:auto;background:white;color:black;font:12pt/1.28 Arial,sans-serif}
   main{display:block}
