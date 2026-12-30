@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import {chromium,firefox,webkit} from 'playwright';
 import {serve} from '../tools/serve.mjs';
 import {printHasMap,metrics,check as checkMetrics} from './repairs.mjs';
+import {review} from './review.mjs';
 const server=serve();
 
 // Reject accidental external connections even in workers, without enabling
@@ -147,10 +148,24 @@ const check=async(name,engine)=>{
     await page.locator('#wish').press('ArrowRight');
     await page.locator('#storage').waitFor();
     const noJS=await browser.newPage({javaScriptEnabled:false});
-    await noJS.goto(base);
-    assert(await noJS.locator('.still').isVisible());
-    assert((await noJS.locator('body').innerText()).includes('Turn on JavaScript'));
+    for (const look of ['classic','new']) {
+      await noJS.goto(base+'?look='+look);
+      assert(await noJS.locator('.still').isVisible());
+      assert((await noJS.locator('body').innerText()).includes('Turn on JavaScript'));
+      assert.match(await noJS.locator('.credit').innerText(),/OpenStreetMap/);
+      assert.match(await noJS.locator('.legend').innerText(),/Rest stop/);
+      assert.equal(await noJS.locator('button:visible,input:visible,select:visible').count(),0);
+    }
     await noJS.close();
+    if(name==='chromium'){
+      const touch=await browser.newPage({hasTouch:true,isMobile:true});
+      const session=await touch.context().newCDPSession(touch);
+      await review({base,call:(method,args)=>session.send(method,args),
+        go:url=>touch.goto(url),run:code=>touch.evaluate(code),
+        until:code=>touch.waitForFunction(code),
+        size:(width,height)=>touch.setViewportSize({width,height})});
+      await touch.close();
+    }
     assert.deepEqual(errors,[]);
     console.log(name,'passed desktop, 390, 360, keyboard, no location, saved fallback, offline reload and suggestion checks');
   } finally {await browser.close();}

@@ -190,19 +190,30 @@ export function draw(canvas,scene) {
     });
   }
   const [x,y]=screen(start);
-  const overlap=dy=>{
-    const ty=y+dy;
-    const hits=markers.slice(1).filter(([u,v])=>Math.abs(u-x)<53 && Math.abs(v-ty)<34).length;
-    return hits*10+[-24,0,24].filter(dx=>nearLine([x+dx,ty],19)).length;
-  };
-  const below=(printing || y<h-94 || x<w-270) && overlap(31)<overlap(-31);
-  const tagY=y+(below?31:-31);
   c.font='bold 16px '+type;
   const tag=Math.max(33,c.measureText(en.start).width/2+10);
-  const tagX=Math.max(tag+2,Math.min(w-tag-2,x));
+  const overlap=(dy,tx=x)=>{
+    const ty=y+dy;
+    const hits=markers.slice(1).filter(([u,v])=>Math.abs(u-tx)<tag+20 && Math.abs(v-ty)<34).length;
+    return hits*10+[-24,0,24].filter(dx=>nearLine([tx+dx,ty],19)).length;
+  };
+  // Reserve the bottom strip for the scale on the left and the
+  // attribution on the right, including when the map is printed.
+  const below=y<h-94 && overlap(31)<overlap(-31);
+  const tagY=y+(below?31:-31);
+  let tagX=Math.max(tag+2,Math.min(w-tag-2,x));
+  // A path can leave the start vertically. Move the label to its
+  // clearer side when the scale or credit rules out placing it below.
+  if(y>=h-94 && overlap(-31,tagX)) {
+    for(const candidate of [x+tag+10,x-tag-10]){
+      if(candidate-tag<2 || candidate+tag>w-2) continue;
+      if(overlap(-31,candidate)<overlap(-31,tagX)) tagX=candidate;
+    }
+  }
   c.beginPath();c.roundRect(tagX-tag,tagY-16,tag*2,32,modern?5:12);
   fill(ink);line(cream,2);
-  path([[x-7,tagY+(below?-14:14)],[x,y],[x+7,tagY+(below?-14:14)]]);fill(ink);
+  const stem=x<0||x>w ? x : Math.max(tagX-tag+14,Math.min(tagX+tag-14,x));
+  path([[stem-7,tagY+(below?-14:14)],[x,y],[stem+7,tagY+(below?-14:14)]]);fill(ink);
   label(en.start,tagX,tagY,16,cream);
   disk(x,y,6,ink);line(cream,2.3);
 

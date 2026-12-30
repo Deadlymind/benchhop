@@ -47,8 +47,8 @@
   <noscript><p data-t="still">An example loop through Parc Monceau in Paris. Turn on JavaScript to plan your walk.</p></noscript>
   <div id="storage" role="status" hidden></div>
   <div id="undoRow" hidden><span data-t="clearedHint"></span><button id="undo" data-t="undo"></button></div>
+  <div id="status" role="status" hidden><span></span><button id="cancel" data-t="cancel"></button></div>
   <main>
-    <div id="status" role="status" hidden><span></span><button id="cancel" data-t="cancel"></button></div>
     <div id="tracking" role="status" hidden><span id="distanceLeft"></span><button id="stop" data-t="stopWalk"></button></div>
     <div class="trip"><section class="places" data-label="place">
       <label class="picker">
@@ -85,12 +85,12 @@
           <button id="out" data-label="zoomOut">−</button>
           <button id="fit" data-label="fit"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
         </div>
-        <a class="credit" href="https://www.openstreetmap.org/copyright" data-t="mapCredit"></a>
+        <a class="credit" href="https://www.openstreetmap.org/copyright" data-t="mapCredit">© OpenStreetMap contributors</a>
       </div>
       <div class="legend">
-        <span><i class="routeKey"></i><span data-t="path"></span></span>
-        <span><i class="restKey"></i><span data-t="seats"></span></span>
-        <span><i class="seatKey"></i><span data-t="allSeats"></span></span>
+        <span><i class="routeKey"></i><span data-t="path">Walk</span></span>
+        <span><i class="restKey"></i><span data-t="seats">Rest stop</span></span>
+        <span><i class="seatKey"></i><span data-t="allSeats">Mapped bench</span></span>
       </div>
       <details id="amenities"><summary data-t="facilities"></summary><p id="amenityInfo"></p><div id="facilities"></div></details>
       <p id="offset" hidden></p>
@@ -132,11 +132,11 @@
   </main>
   <footer>
     <button id="privacy" data-t="privacy"></button>
-    <a href="https://github.com/Deadlymind/benchhop" data-t="github"></a>
-    <a href="https://deadlymind.com/en/loadout" data-t="tools"></a>
+    <a href="https://github.com/Deadlymind/benchhop" data-t="github">GitHub</a>
+    <a href="https://deadlymind.com/en/loadout" data-t="tools">Loadout</a>
   </footer>
-  <dialog id="info">
-    <h2 data-t="how"></h2>
+  <dialog id="info" aria-labelledby="helpTitle">
+    <h2 id="helpTitle" data-t="how"></h2>
     <p data-t="howText"></p>
     <p data-t="howWalk"></p>
     <p id="keys" data-t="keys"></p>
@@ -150,9 +150,9 @@
     <button id="clear" class="quiet" data-t="forget"></button>
     <form method="dialog"><button data-t="back"></button></form>
   </dialog>
-  <dialog id="manual">
+  <dialog id="manual" aria-labelledby="coordinateTitle">
     <form id="coords">
-      <h2 data-t="coordinates"></h2>
+      <h2 id="coordinateTitle" data-t="coordinates"></h2>
       <label><span data-t="lat"></span><input type="number" min="-85" max="85" step="any" required id="lat"></label>
       <label><span data-t="lon"></span><input type="number" min="-179.9" max="179.9" step="any" required id="lon"></label>
       <p data-t="privacyBrief"></p>

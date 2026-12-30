@@ -183,6 +183,7 @@ dialog button{width:100%}
 header,.places,#stats,#undoRow,#status{flex-wrap:wrap}
 #undoRow,#storage,noscript p{padding:12px 0}
 #undoRow{display:flex;gap:12px;align-items:center}
+#undoRow:not([hidden])+#status{position:sticky;left:auto;transform:none;margin:0 auto 16px}
 .picker{min-width:min(240px,100%);padding:8px 42px}
 #place{position:absolute;inset:0;height:100%;opacity:0}
 #placeName{font-weight:bold;overflow-wrap:anywhere}
@@ -190,6 +191,15 @@ header,.places,#stats,#undoRow,#status{flex-wrap:wrap}
 .credit{max-width:calc(100% - 92px)}
 input[type=range]{height:44px}
 .still{position:absolute;width:100%;height:100%;object-fit:cover}
+/* With scripting disabled the noscript message is a real paragraph.
+   Keep its example map, key and credit, and remove inactive controls. */
+body:has(noscript>p) :is(.skip,header button,.language,main>:not(.map),.zoom,#canvas,#amenities,footer button){display:none!important}
+body:has(noscript>p) :is(main,.map){display:block!important}
+body:has(noscript>p) main{max-width:670px;margin:auto}
+body:has(noscript>p) .drawing{min-height:0}
+body:has(noscript>p) .credit{position:static;max-width:100%}
+body:has(noscript>p) .still{position:static;display:block;height:auto}
+body:has(noscript>p) [data-switch]{margin-inline-start:auto}
 button,li,output,dd,h1,h2,.footnote,p{overflow-wrap:anywhere}
 button{max-width:100%}
 #stats{row-gap:12px}

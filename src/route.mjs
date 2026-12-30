@@ -41,10 +41,44 @@ export function pointAt(path, at) {
   return path.at(-1);
 }
 
+// A cheap prefix can be too short for the requested walk. On a small
+// network revisit other seat choices with the suffix distance fixed.
+// Change the predecessor chain only if the whole schedule is feasible.
+function fitDetours(stops,cost,limit,min,max,budget) {
+  const available=[];
+  const missed=new Set();
+  for(const s of stops) available.push((available.at(-1)??0)+2*s.offset);
+  function visit(i,mode,suffix) {
+    const best=cost[mode][i];
+    if (!best || suffix>max+EPS || suffix+available[i]<min-EPS) return;
+    const extra=best.extra+suffix;
+    if (extra>=min-EPS && extra<=max+EPS) return best;
+    const key=i+','+mode+','+suffix;
+    if(missed.has(key)) return;
+    missed.add(key);
+    const to=stops[i],reach=(1+mode)*limit+EPS;
+    // Try the farthest predecessor first so a long spacing allowance
+    // doesn't turn every passing bench into an unnecessary stop.
+    let first=i;
+    while(first>0 && to.at-stops[first-1].at<=reach) first--;
+    for(let j=first;j<i;j++){
+      if(--budget.left<0) return;
+      const from=stops[j],distance=to.at-from.at;
+      const gap=distance+from.offset+to.offset;
+      if(gap>reach) continue;
+      const add=gap>limit+EPS?1:0;
+      const prev=visit(j,mode-add,suffix+2*to.offset);
+      if(prev) return cost[mode][i]={j,add,extra:prev.extra+2*to.offset};
+    }
+  }
+  const last=stops.length-1;
+  for(const mode of [0,1]) if(visit(last,mode,0)) return mode;
+}
+
 // Shortest detour to reach every seat in route order, with either zero or
 // one hypothetical new bench. At each end of a leg pay for the distance
 // between the path centre line and the selected seat.
-function schedule(chain, length, limit, wish, repeated, retry) {
+function schedule(chain, length, limit, wish, repeated, detours, retry) {
   const minExtra=Math.max(0,.8*wish-length);
   // Detours add to the distance as well as to the twice-walked portion.
   if (repeated+minExtra>(length+minExtra)/4+EPS) return;
@@ -84,8 +118,16 @@ function schedule(chain, length, limit, wish, repeated, retry) {
     }
   }
   let mode = cost[0][last] ? 0:1;
-  const end = cost[mode][last];
+  let end = cost[mode][last];
   if (!end) return;
+  const maxExtra=Math.min(1.2*wish-length,(length-4*repeated)/3);
+  if (detours?.left>0 && (end.extra<minExtra-EPS || end.extra>maxExtra+EPS)) {
+    const alternative=fitDetours(stops,cost,limit,minExtra,maxExtra,detours);
+    if(alternative!==undefined) {
+      mode=alternative;
+      end=cost[mode][last];
+    }
+  }
   const total=length+end.extra, twice = repeated+end.extra;
   if (Math.abs(total-wish)>wish*.2+EPS || twice>total/4+EPS) {
     // Omitting a seat can remove just enough detour to fall below the
@@ -144,12 +186,14 @@ export function solve(graph, wish, limit) {
   const {links,adj,origin,points,start}=graph;
   const home=lowerBounds(graph);
   const small=links.length<=18;
+  const detours=small?{left:220000}:null;
   let results=[], proposed, inspections=0;
   const active=new Uint8Array(points.length), used=new Uint8Array(links.length);
   const chain=[], seen=new Set(), retries=[];
   const max=wish*1.2;
   function consider(length,repeated) {
-    if (length<wish*.7-EPS || repeated>length/4+EPS) return;
+    // At least 75% of a walk meeting the 80% minimum is unrepeated.
+    if (length<wish*(small ? .6 : .7)-EPS || repeated>length/4+EPS) return;
     const ids=chain.map(e=>e.id);
     const key=ids.join(',');
     if (seen.has(key)) return;
@@ -158,7 +202,7 @@ export function solve(graph, wish, limit) {
     evaluate(chain,length,limit,repeated);
   }
   function evaluate(path,length,spacing,repeated) {
-    const route=schedule(path,length,spacing,wish,repeated,next=>{
+    const route=schedule(path,length,spacing,wish,repeated,detours,next=>{
       retries.push({path:path.slice(),length,next,repeated});
     });
     if (!route) return;

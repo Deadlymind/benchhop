@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import {plane,network,readPark} from '../src/paths.mjs';
 import {solve} from '../src/route.mjs';
 import {examples} from '../src/examples.mjs';
+import './detours.mjs';
 
 const read = p => JSON.parse(readFileSync(new URL(p,import.meta.url)));
 const metres = ([x,y],[u,v]) => Math.sqrt((u-x)**2+(v-y)**2);

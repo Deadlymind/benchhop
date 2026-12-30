@@ -106,10 +106,9 @@ function show(changedLanguage=false) {
   }
   if(changedLanguage) return view.update({});
   view.show({...current,route,facilities:$('amenities').open});
-  remember();
 }
 
-function plan(index=0,wait=0) {
+function plan(index=0,wait=0,preview=false) {
   stopWalking();
   actions.hidden=true;
   $('smoothNote').hidden=!$('smooth').checked;
@@ -124,7 +123,7 @@ function plan(index=0,wait=0) {
   const {point,park,projection}=scene;
   const wish=+$('wish').value,limit=+$('limit').value;
   current.index=index;
-  remember();
+  if (!preview) remember();
   $('print').disabled=true;
   set('result',en.search);
   for (const id of ['stats','explain','next','offset']) $(id).hidden=true;
@@ -141,13 +140,14 @@ function plan(index=0,wait=0) {
       Object.assign(scene,data);
       scene.index=(index>=0 && index<scene.routes.length)?index:0;
       show();
+      if (!preview && scene.index!==index) remember();
     };
     worker.onerror=()=>{worker.terminate();set('result',en.failed);};
     worker.postMessage({park,start:projection.project(point),wish,limit});
   },wait);
 }
 for (const id of ['limit','wish']) $(id).oninput=()=>plan(0,150);
-$('next').onclick=()=>{stopWalking();current.index=(current.index+1)%current.routes.length;show();};
+$('next').onclick=()=>{stopWalking();current.index=(current.index+1)%current.routes.length;show();remember();};
 $('print').onclick=()=>{view.fit();window.print();};
 $('copy').onclick=async()=>{
   try {await navigator.clipboard.writeText($('letter').value);set('copy',en.copied);}
@@ -208,7 +208,7 @@ function openMap(id,data,point,settings) {
   set('placeName',placeLabel(id));
   set('where',placeLabel(id));
   set('source',en.snapshot(data.osm3s.timestamp_osm_base));
-  plan(settings?.index);
+  plan(settings?.index,0,settings?.preview);
 }
 
 async function choose(id,restore=null) {
@@ -300,6 +300,7 @@ $('clear').onclick=async()=>{
     if(signal.aborted) return;
     await choose(examples[0].id);
     status(en.cleared);
+    $('undo').focus();
   } catch {if(!signal.aborted) done(en.resetFailed);}
 };
 $('undo').onclick=async()=>{
@@ -460,7 +461,9 @@ async function init() {
     const result=decodeWalk(location.hash);
     if(result?.id==='shared') return openShared(result);
     if(result) return choose(result.id,result);
-    await choose(examples[0].id);
+    // The damaged-link warning promises a Paris example. Only save
+    // that example if the visitor subsequently changes the plan.
+    await choose(examples[0].id,{...examples[0],preview:true});
     return status(en.badLink);
   }
   if (validPoint(last?.point) && [...select.options].some(o=>o.value===last.id)) {

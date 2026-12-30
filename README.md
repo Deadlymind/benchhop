@@ -6,7 +6,7 @@ Pick a starting point and the furthest you want to walk between rests. BenchHop 
 
 With Node.js installed, run `node tools/serve.mjs` from this folder and open [BenchHop on this computer](http://127.0.0.1:4409/). No build or dependencies are needed. The browser downloads all three example maps for offline use on the first visit.
 
-- Tap a path to move the start. Use the arrow keys and Enter when the map has focus. Drag to move around. Zoom with the buttons or + and −.
+- Tap a path to move the start. Use the arrow keys and Enter when the map has focus. Drag to move around. Pinch with two fingers to zoom, use the buttons or press + and −.
 - Choose 100 to 800 m between rests and a total distance of 300 to 3,000 m. Try **Another walk** to see alternatives. Use **Print walk** for the fitted map and ordered list of stretches.
 - **Use my location** needs browser permission and a secure origin such as HTTPS or loopback. The crosshair beside it accepts coordinates directly. The route begins on the nearest mapped walking path. The app shows any approach of 2 m or more separately.
 - A dashed walk and a plus mean the proposed seat is needed. Copy the request for the town hall or print the proposal. Sometimes one bench cannot bridge the gaps or the paths do not form a suitable circuit. In that case try another start or distance.
@@ -46,6 +46,7 @@ Run `node test/proof.mjs`. All fixtures are local. The small-network answers are
 - 20 small networks passed locally. Twelve had walks and eight needed one extra bench. All eight fixes worked.
 - 52 outputs audited including alternatives, repaired networks and the regressions below. Maximum length error 20.00%, maximum repeated 25.00%, zero stretches over the chosen limit, including the first and last.
 - A second Paris start (48.87972, 2.30747) with a 3,000 m wish found a valid loop from scratch at all seven limits checked, from 250 to 800 m. A separate 392 m loop with an 8 m bench detour still met the 400 m minimum after relaxing the rest limit.
+- `node test/detours.mjs` checks a 396 m square with an optional 6 m round trip to a bench. The 402 m loop meets a 500 m request at rest limits of 100, 150, 200 and 800 m.
 - Three saved parks passed. The table shows the first result in metres.
 
 | Park | Wanted | Walk | Limit | Longest stretch | Repeated |
