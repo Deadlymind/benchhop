@@ -19,12 +19,17 @@ for (const file of ['index.html','404.html','_new/index.html','_new/404.html']) 
   }
 }
 console.log(Object.keys(english).length,'marked phrases and static labels passed');
-// Identical labels are place names, brands, credits and shared spellings.
-const unchanged=new Set('name wc toilets facility monceau stadtpark oosterpark lat lon north start mapCredit license distance github tools notFound metres point printCredit'.split(' '));
+// Identical labels are place names, brands and shared spellings.
+const unchanged=new Set('name wc toilets facility monceau stadtpark oosterpark lat lon north start license distance github tools notFound metres point'.split(' '));
 const {languages,loadPack}=await import('../tools/packs.mjs');
 globalThis.location.href='https://example.invalid/';
 for(const lang of languages) {
   const pack=await loadPack(lang);
+  const {mapCredit,printCredit,gpxDescription}=pack.words;
+  assert(mapCredit.includes('©')&&mapCredit.includes('OpenStreetMap'),lang+' map attribution');
+  if(lang!=='en')assert.doesNotMatch(mapCredit,/\bcontributors\b/i,lang+' localised map attribution');
+  assert(printCredit.includes(mapCredit),lang+' print attribution');
+  assert(gpxDescription.includes(mapCredit),lang+' GPX attribution');
   if(lang!=='en')for(const [k,v] of Object.entries(pack.words)) {
     if(v===english[k])assert(unchanged.has(k),lang+' untranslated '+k);
   }
