@@ -28,7 +28,7 @@
 <body>
   <a class="skip" href="#limit" data-t="skip"></a>
   <header>
-    <h1><img alt="" src="./icon.svg" width="52" height="52">BenchHop</h1>
+    <h1><img alt="" src="./icon.svg" width="52" height="52"><span data-t="name">BenchHop</span></h1>
     <span class="tagline" data-t="tagline">Round walks with rest stops</span>
     <button id="help" class="quiet" data-label="how">?</button>
     <button id="print" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 18H3V8h18v10h-3M6 14h12v7H6zM17 11h1"/></svg><span data-t="print"></span></button>
@@ -44,7 +44,7 @@
     <section class="places" data-label="place">
       <label class="picker">
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-        <span id="placeName" aria-hidden="true">Parc Monceau, Paris</span>
+        <span id="placeName" aria-hidden="true" data-t="monceau">Parc Monceau, Paris</span>
         <select id="place" data-label="place"></select>
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
       </label>
@@ -116,7 +116,7 @@
       <b id="where"></b>
       <span id="source"></span>
       <p data-t="caution"></p>
-      <span class="printOnly">© OpenStreetMap contributors · https://www.openstreetmap.org/copyright</span>
+      <span class="printOnly" data-t="printCredit">© OpenStreetMap contributors · https://www.openstreetmap.org/copyright</span>
     </div>
   </main>
   <footer>

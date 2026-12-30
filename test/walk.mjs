@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {en} from '../src/en.mjs';
+import {words as en} from '../src/words.mjs';
 import {examples} from '../src/examples.mjs';
 import {plane,readPark,network,distance} from '../src/paths.mjs';
 import {solve} from '../src/route.mjs';

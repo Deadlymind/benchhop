@@ -29,7 +29,7 @@ export function gpx(route,projection,url,w) {
   const points=track(route).map(p=>'<trkpt '+position(p)+'/>');
   return ['<?xml version="1.0" encoding="UTF-8"?>',
     '<gpx version="1.1" creator="BenchHop" xmlns="http://www.topografix.com/GPX/1/1">',
-    '<metadata><name>'+escape(w.name)+'</name><desc>'+escape(w.caution+' '+w.mapCredit)+'</desc>',
+    '<metadata><name>'+escape(w.name)+'</name><desc>'+escape(w.gpxDescription)+'</desc>',
     url?'<link href="'+escape(url)+'"><text>'+escape(w.back)+'</text></link>':'',
     '<link href="https://www.openstreetmap.org/copyright"><text>'+escape(w.mapCredit)+'</text></link></metadata>',
     ...waypoints,'<trk><name>'+escape(w.name)+'</name><trkseg>',...points,'</trkseg></trk></gpx>'].join('\n');

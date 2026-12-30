@@ -1,4 +1,4 @@
-import {en} from './en.mjs';
+import {words as en} from './words.mjs';
 import {walkable,distance} from './paths.mjs';
 import {pointAt} from './route.mjs';
 
@@ -167,7 +167,7 @@ export function draw(canvas,scene) {
       disk(x,y+2,radius+2,'#112e2538');
       disk(x,y,radius+2.5,cream);
       disk(x,y,radius,proposed?coral:gold);line(ink,2.6);
-      label(proposed?'+':i+1,x,y,proposed?24:small?15:18,proposed?cream:ink);
+      label(proposed?'+':en.number(i+1),x,y,proposed?24:small?15:18,proposed?cream:ink);
     });
   }
   const [x,y]=screen(start);
@@ -178,10 +178,13 @@ export function draw(canvas,scene) {
   };
   const below=overlap(31)<overlap(-31);
   const tagY=y+(below?31:-31);
-  c.beginPath();c.roundRect(x-33,tagY-16,66,32,12);
+  c.font='bold 16px Arial, sans-serif';
+  const tag=Math.max(33,c.measureText(en.start).width/2+10);
+  const tagX=Math.max(tag+2,Math.min(w-tag-2,x));
+  c.beginPath();c.roundRect(tagX-tag,tagY-16,tag*2,32,12);
   fill(ink);line(cream,2);
   path([[x-7,tagY+(below?-14:14)],[x,y],[x+7,tagY+(below?-14:14)]]);fill(ink);
-  label(en.start,x,tagY,16,cream);
+  label(en.start,tagX,tagY,16,cream);
   disk(x,y,6,ink);line(cream,2.3);
 
   if(scene.facilities && !printing) for(const {kind,p} of park.facilities) {

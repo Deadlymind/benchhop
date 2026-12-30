@@ -1,19 +1,17 @@
-const metres = n => Math.ceil(n-1e-6).toLocaleString('en')+' m';
-const point = p => p.lat.toFixed(5)+', '+p.lon.toFixed(5);
-export const en = {
+export const english = {
   name:'BenchHop',description:'Find a round walk with a bench within reach.',
   newDesign:'New design',classicDesign:'Classic design',language:'Language',dayMode:'Light mode',nightMode:'Dark mode',
   cookie:'If you change the design with the button at the top, a cookie remembers your choice for a year, in all Loadout apps. It holds nothing else, and changing back deletes it.',
   walk:'Start walking',stopWalk:'Stop walking',share:'Copy walk link',link:'Walk link',gpx:'Save GPX',
   smooth:'Avoid steps and cobbles',smoothNote:'Excludes known cobbles, rough paths and steps. Map details can be missing. Check access before leaving.',
   facilities:'Toilets and drinking water',wc:'WC',toilets:'Toilet',drinking_water:'Drinking water',
-  facility:(kind,point,fee)=>kind+(fee?' (fee)':'')+' · '+point,
+  facility:'{kind} · {point}',paid:'{kind} (fee) · {point}',
   amenityHint:'Select a place to find it on the map. Detours are extra.',
   noFacilities:'None marked in this map extract. Facilities may be missing.',
   contains:'The link and GPX include the start and the whole route.',
   shared:'Shared walk',sharedNote:'This link shows only the route and stops. Choose another map to plan a new walk.',
   tooLong:'This link is too long. Save a GPX file instead.',badLink:'This walk link is incomplete or damaged. Showing Paris instead.',
-  nextBench:(n,d)=>'Bench '+n+' in about '+metres(d),home:d=>'Back at start in about '+metres(d),
+  nextBench:'Bench {n} in about {distance}',home:'Back at start in about {distance}',
   arrived:'You’re near the finish.',away:'You’re away from the route. Check your position.',
   weak:'Location is imprecise. Wait for a better signal.',paused:'Walking stopped while the page was hidden. Start again when ready.',
   howWalk:'Start walking shows your position and estimates the distance to the next stop. Follow the arrows and keep the screen on. At crossings, check the stop number against the map.',
@@ -22,7 +20,7 @@ export const en = {
   tagline:'Round walks with rest stops',
   skip:'Skip to walk settings',
   print:'Print walk', printPlan:'Print proposal', printMap:'Print map',
-  parks:'Example parks', saved:'Saved places', local:'Local map',
+  parks:'Example parks', saved:'Saved places',
   monceau:'Parc Monceau, Paris', stadtpark:'Stadtpark, Vienna', oosterpark:'Oosterpark, Amsterdam',
   place:'Choose a map', location:'Use my location', shortLocation:'Near me', other:'Enter coordinates',
   coordinates:'Choose another place', lat:'Latitude', lon:'Longitude', go:'Load map',
@@ -46,10 +44,10 @@ export const en = {
   start:'Start', finish:'Back at start', newSeat:'New bench',
   mapCredit:'© OpenStreetMap contributors', license:'ODbL',
   settings:'Plan a walk', limit:'Rest after at most', wish:'Walk length',
-  results:'Your walk', alternative:'Another walk', stops:'Rest stops',
+  results:'Your walk', alternative:'Another walk',
   distance:'Distance', count:'Benches', peak:'Longest stretch',
   path:'Walk', seats:'Rest stop', allSeats:'Mapped bench',
-  routeList:'Your route', mapData:'Map data', github:'GitHub', tools:'Loadout',
+  routeList:'Your route', github:'GitHub', tools:'Loadout',
   search:'Finding a walk…', loading:'Opening the map…', locating:'Finding your location…',
   busy:'The map services are busy or unavailable. Try again or choose an example park.',
   empty:'No paths came back for this area. Try another place.',
@@ -65,19 +63,15 @@ export const en = {
   reason:'There’s no bench on the map here. The dashed walk needs a new one at the +. Don’t rely on this route yet.',
   letter:'Request for the town hall', copy:'Copy request', copied:'Copied', copyFail:'Select the text to copy it.',
   noStops:'This whole walk fits within your rest limit.',
-  snapshot:'Saved map', missing:'Page not found', back:'Open BenchHop',
-  near:p=>'Near '+point(p), bench:n=>'Bench '+n,
-  fromPath:d=>'The walk starts on a path '+metres(d)+' from your point. Getting there is extra.',
-  startAt:p=>'Start and finish at '+point(p),
-  letterText:(p,limit,total)=>'Dear parks team,\n\nCould you check whether a bench is needed near '+point(p)+'? There’s no bench on the map here. A seat at this spot could make a '+metres(Math.round(total))+' round walk possible for someone who needs to rest every '+metres(limit)+' or less. Please check access and the actual spacing on site.\n\nThank you.',
-  point,metres
+  snapshot:'Saved map · {date}', missing:'Page not found', back:'Open BenchHop',notFound:'404 · BenchHop',
+  near:'Near {point}', bench:'Bench {n}',
+  fromPath:'The walk starts on a path {distance} from your point. Getting there is extra.',
+  startAt:'Start and finish at {point}',
+  letterText:'Dear parks team,\n\nCould you check whether a bench is needed near {point}? There’s no bench on the map here. A seat here could make a {length} round walk possible for someone who needs to rest every {limit} or less. Please check access and the actual spacing on site.\n\nThank you.',
+  metres:'{distance} m', point:'{lat}, {lon}',
+  stopCount_one:'{count} bench',stopCount_other:'{count} benches',
+  printCredit:'© OpenStreetMap contributors · https://www.openstreetmap.org/copyright',
+  gpxDescription:'Benches may be missing or unusable. Check paths and access before setting off. Map data © OpenStreetMap contributors.',
+  headline:'Take a seat along the way',
+  sharedMap:'Map of the shared walk'
 };
-
-export function translate() {
-  document.title=en.title;
-  for (const el of document.querySelectorAll('[data-t]')) el.textContent=en[el.dataset.t];
-  for (const el of document.querySelectorAll('[data-label]')) {
-    el.setAttribute('aria-label',en[el.dataset.label]);
-    if (el.tagName==='BUTTON') el.title=en[el.dataset.label];
-  }
-}

@@ -1,4 +1,4 @@
-import {en,translate} from './en.mjs';
+import {words as en,translate} from './words.mjs';
 import {examples} from './examples.mjs';
 import {plane,readPark} from './paths.mjs';
 import {loadArea,box,saved,validPoint} from './services.mjs';
@@ -63,6 +63,7 @@ function show() {
   $('walk').disabled=false;
   $('smoothNote').hidden=!$('smooth').checked;
   $('amenities').hidden=shared();
+  $('canvas').setAttribute('aria-label',shared()?en.sharedMap:en.map);
   document.querySelector('.controls').hidden=shared();
   $('print').disabled=false;
   const printLabel=plus ? en.printPlan:route ? en.print:en.printMap;
@@ -81,13 +82,14 @@ function show() {
   $('legs').replaceChildren();
   if (route) {
     set('length',en.metres(Math.round(route.total)));
-    set('count',route.rests.length);
+    set('count',en.number(route.rests.length));
+    $('count').setAttribute('aria-label',en.stopCount(route.rests.length));
     set('peak',en.metres(Math.max(...route.legs)));
     set('start',en.startAt(projection.coords(start)));
     route.legs.forEach((d,i)=>{
       const seat=route.rests[i],item=document.createElement('li');
       const badge=document.createElement('i'), title=document.createElement('strong'), number=document.createElement('span');
-      badge.textContent=seat ? seat.proposed?'+':i+1:'⚑';
+      badge.textContent=seat ? seat.proposed?'+':en.number(i+1):'⚑';
       title.textContent=seat ? seat.proposed?en.newSeat:en.bench(i+1):en.finish;
       number.textContent=en.metres(d);
       item.append(badge,title,number);
@@ -149,6 +151,12 @@ $('copy').onclick=async()=>{
   catch {$('letter').select();set('copy',en.copyFail);}
 };
 
+function placeLabel(id) {
+  if (en[id]) return en[id];
+  const stored=id.split('|')[1];
+  const coords=stored?.match(/(-?[0-9.]+), (-?[0-9.]+)/);
+  return coords?en.near({lat:+coords[1],lon:+coords[2]}):stored;
+}
 async function refreshPlaces() {
   select.replaceChildren();
   const parks=document.createElement('optgroup');
@@ -159,7 +167,7 @@ async function refreshPlaces() {
   if (keys.length) {
     const group=document.createElement('optgroup');
     group.label=en.saved;
-    for (const key of keys.reverse()) group.append(new Option(key.split('|')[1],key));
+    for (const key of keys.reverse()) group.append(new Option(placeLabel(key),key));
     select.append(group);
   }
   if (current) select.value=current.id;
@@ -194,9 +202,9 @@ function openMap(id,data,point,settings) {
   document.querySelector('.controls').hidden=false;
   $('amenities').hidden=false;
   showFacilities();
-  set('placeName',en[id] || id.split('|')[1]);
-  set('where',en[id] || id.split('|')[1]);
-  set('source',en.snapshot+' · '+data.osm3s.timestamp_osm_base.slice(0,10));
+  set('placeName',placeLabel(id));
+  set('where',placeLabel(id));
+  set('source',en.snapshot(data.osm3s.timestamp_osm_base));
   plan(settings?.index);
 }
 
@@ -238,7 +246,7 @@ async function around(point,signal) {
     const data=await loadArea(point,signal);
     if (signal.aborted) return;
     data.point=point;
-    const id=Date.now()+'|'+en.near(point)+'|'+key;
+    const id=Date.now()+'|'+point.lat.toFixed(5)+', '+point.lon.toFixed(5)+'|'+key;
     openMap(id,data,point);
     let note='';
     try {await saved('save',id,data);} catch {note=en.noStorage;}
@@ -317,7 +325,7 @@ function openShared(state) {
   $('smooth').checked=state.smooth;
   set('where',en.shared);
   set('placeName',en.shared);
-  set('source',en.snapshot+' · '+state.data.osm3s.timestamp_osm_base.slice(0,10));
+  set('source',en.snapshot(state.data.osm3s.timestamp_osm_base));
   show();
 }
 
